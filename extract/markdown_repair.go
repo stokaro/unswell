@@ -213,10 +213,11 @@ func rewrittenAsHTML(ctx context.Context, syntax syntaxTree, runs []document.Spa
 }
 
 // fillEmptyCells puts a marker byte between every two adjacent pipes, where a
-// table row has a zero-width cell. The grammar builds a row with such a cell
-// outside its table. The marker maps to an empty source span, like the markers
-// of an empty row, so it yields no prose and moves no offset, in a table and
-// anywhere else. Blanked regions are returned in the new coordinates.
+// table row has a zero-width cell. The grammar rejects a row with such a cell
+// or builds it outside its table. The marker maps to an empty source span,
+// like the markers of an empty row, so it yields no prose and moves no offset,
+// in a table and anywhere else. Blanked regions are returned in the new
+// coordinates.
 func fillEmptyCells(input markdownInput, blanked []document.Span) (markdownInput, []document.Span, bool) {
 	var offsets []int
 	for pos := 1; pos < len(input.source); pos++ {

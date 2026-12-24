@@ -21,7 +21,7 @@ func TestCodeSpanRepairReplacesOnlyATreeThatLostASpan(t *testing.T) {
 		{"span that the grammar reads", "Pass `<a b>` here.", 0, false},
 		{"span without a bracket", "Pass `a b` here.", 0, false},
 		{"bracket outside a span", "Pass `a` and <b>bold</b> here.", 0, false},
-		{"span that the grammar drops", "Use `<total target-rule diagnostics>` here.", 1, true},
+		{"span that the grammar drops", "Pass `<name` and `value` here.", 1, true},
 		{"backticks in a comment", "Text <!-- a > `<b c>` --> more.", 1, false},
 	} {
 		t.Run(row.name, func(t *testing.T) {

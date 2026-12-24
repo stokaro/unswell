@@ -38,6 +38,7 @@ func TestLanguageEscapeSequencesDecodeToProse(t *testing.T) {
 		{"rust continuation trims indentation", document.Rust,
 			"fn main() { let m = \"Continued \\\n    visible text.\"; }\n", "Continued visible text."},
 		{"c continuation across CRLF", document.C, "const char *m = \"Visible \\\r\nmore text.\";\n", "Visible more text."},
+		{"cpp continuation across CRLF", document.CPP, "const char *m = \"Visible \\\r\nmore text.\";\n", "Visible more text."},
 		{"go long scalar", document.Go, "package a\nconst m = \"Emoji \\U0001F600 visible text.\"\n", "Emoji 😀 visible text."},
 		{"go carriage return", document.Go, "package a\nconst m = \"Visible \r more text.\"\n", "Visible   more text."},
 		{"powershell escapes", document.PowerShell, "$message = \"Escaped `t visible `u{e9} text.\"\n", "Escaped \t visible é text."},

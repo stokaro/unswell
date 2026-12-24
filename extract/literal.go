@@ -17,6 +17,9 @@ type literalSpec struct {
 	mode   string
 	binary bool
 	indent string
+	// braces marks a C# interpolated string in which a doubled brace is one
+	// literal brace.
+	braces bool
 }
 
 func (r *sourceReader) literal(node *ts.Node, spec literalSpec) (document.MappedText, error) {

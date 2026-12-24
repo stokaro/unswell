@@ -69,6 +69,28 @@ func TestMarkdownExcludesATableTheGrammarBuildsWrongly(t *testing.T) {
 	c.Assert(blockTexts(*doc), qt.DeepEquals, []string{"The client retries after a failure."})
 }
 
+// A table with empty cells is read when the same document also loses a run of
+// lines: the cells are filled before the run at the other defect is blanked,
+// so only that run is excluded and every span still points at its own text.
+func TestMarkdownReadsEmptyCellsBesideAnExcludedRun(t *testing.T) {
+	c := qt.New(t)
+	source := "Intro paragraph one.\n\n" +
+		"3. Access your environment from a selection of IDEs.\n\n" +
+		"    <p>\n\n" +
+		"    More text in the item.\n\n" +
+		"| A || C |\n| --- | --- | --- |\n| one || three |\n\n" +
+		"Closing paragraph here.\n"
+	doc := parseMarkdownRows(t, source, extract.Options{})
+	c.Assert(unparsedText(doc), qt.DeepEquals, []string{"    More text in the item.\n"})
+	c.Assert(blockTexts(*doc), qt.DeepEquals, []string{
+		"Intro paragraph one.", "Access your environment from a selection of IDEs.",
+		"A", "C", "one", "three", "Closing paragraph here.",
+	})
+	for _, block := range doc.Blocks {
+		c.Assert(string(doc.Source[block.Span.Start:block.Span.End]), qt.Equals, block.Text)
+	}
+}
+
 // A document without a defect has no unparsed exclusion.
 func TestMarkdownRecoveryLeavesValidDocumentsAlone(t *testing.T) {
 	c := qt.New(t)

@@ -98,3 +98,61 @@ func markdownBoundarySpaces(probe *ts.ExternalLexer) {
 		probe.Advance(false)
 	}
 }
+
+var markdownInlineSyntaxLanguage = sync.OnceValues(func() (*ts.Language, error) {
+	// Decode an owned grammar instance so other users of gotreesitter's cached
+	// MarkdownInlineLanguage retain their scanner.
+	lang, err := grammars.LoadLanguage("markdown_inline", grammars.BlobByName("markdown_inline"))
+	if err != nil {
+		return nil, fmt.Errorf("load markdown_inline grammar: %w", err)
+	}
+	scanner, ok := lang.ExternalScanner.(grammarruntime.MarkdownInlineExternalScanner)
+	if !ok {
+		return nil, fmt.Errorf("markdown_inline grammar has an unsupported external scanner")
+	}
+	trigger := -1
+	for index, symbol := range lang.ExternalSymbols {
+		if int(symbol) < len(lang.SymbolNames) && lang.SymbolNames[symbol] == "_trigger_error" {
+			trigger = index
+		}
+	}
+	if trigger < 0 {
+		return nil, fmt.Errorf("markdown_inline grammar lacks its error trigger token")
+	}
+	lang.ExternalScanner = markdownLoneTildeScanner{MarkdownInlineExternalScanner: scanner, trigger: trigger}
+	return lang, nil
+})
+
+// markdownLoneTildeScanner keeps a tilde that stands alone out of the
+// strikethrough delimiters, as the scanner did through gotreesitter 0.57.0.
+// From 0.58.0 the scanner follows the reference scanner and opens a
+// strikethrough at such a tilde. When nothing closes it, as in "~90 rows in
+// **all** tables", the grammar loses the strong emphasis after it without an
+// error, and the asterisks reach the prose.
+type markdownLoneTildeScanner struct {
+	grammarruntime.MarkdownInlineExternalScanner
+	trigger int
+}
+
+// Scan gives a lone tilde no delimiter token, so the grammar reads it as
+// text. The error that the grammar requests to end a branch comes first, as in
+// the scanner itself.
+func (s markdownLoneTildeScanner) Scan(payload any, lexer *ts.ExternalLexer, valid []bool) bool {
+	requested := s.trigger < len(valid) && valid[s.trigger]
+	if !requested && lexer.Lookahead() == '~' && markdownLoneTilde(lexer) {
+		return false
+	}
+	return s.MarkdownInlineExternalScanner.Scan(payload, lexer, valid)
+}
+
+// markdownLoneTilde reports whether the tilde at the cursor has no tilde
+// before or after it. It looks ahead on a value copy, as markdownLonePipeAhead
+// does, and moves no cursor.
+func markdownLoneTilde(lexer *ts.ExternalLexer) bool {
+	if lexer.Previous() == '~' {
+		return false
+	}
+	probe := *lexer
+	probe.Advance(false)
+	return probe.Lookahead() != '~'
+}
