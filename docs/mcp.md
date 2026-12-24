@@ -4,7 +4,7 @@ Unswell exposes its offline engine through MCP so that an AI assistant can check
 its drafts before submitting code or documentation. The aim is to reduce AI-sounding
 prose and stop formulaic wording from becoming part of a project.
 
-The separate `unswell-mcp` executable uses the official Go SDK (pinned to 1.7.0),
+The separate `unswell-mcp` executable uses the official Go SDK (pinned to 1.9.1),
 and the core Go module has no MCP SDK dependency. Both executables use the same
 extraction, policy, rules, scores, gate and source coordinates.
 
