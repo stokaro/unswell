@@ -138,12 +138,23 @@ func TestFailureMCPServer(t *testing.T) {
 				result.Status, result.Manifest.Complete, result.Gate.Passed = "incomplete", false, false
 				result.Documents[0].Source = input.Sources[0].Text
 				result.Errors = []unswell.RunError{{Path: input.Sources[0].Name, Message: "fixture analysis budget exhausted"}}
-				return &mcp.CallToolResult{IsError: true}, server.CheckOutput{Outcome: "error", Result: result}, nil
+				return errorReply(server.CheckOutput{Outcome: "error", Result: result})
 			}
 			return nil, server.CheckOutput{Outcome: "pass", Result: result}, nil
 		})
 	c.Assert(instance.Run(t.Context(), &mcp.StdioTransport{}), qt.IsNil)
 	os.Exit(0)
+}
+
+// errorReply attaches the output to an error result itself, as the Unswell
+// server does: the SDK encodes a typed handler's output only for a result without IsError.
+func errorReply(output server.CheckOutput) (*mcp.CallToolResult, server.CheckOutput, error) {
+	evidence, err := json.Marshal(output)
+	if err != nil {
+		return nil, server.CheckOutput{}, err
+	}
+	return &mcp.CallToolResult{IsError: true, StructuredContent: json.RawMessage(evidence),
+		Content: []mcp.Content{&mcp.TextContent{Text: string(evidence)}}}, output, nil
 }
 
 func checkSelfcheckDeadlines(t *testing.T, binary, input, directory string) {
