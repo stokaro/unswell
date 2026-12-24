@@ -24,13 +24,14 @@ const markdownFramePrefix = 3
 
 // parseMarkdownBlocks parses the block structure of a prepared document. When
 // the grammar rejects it, the document is repaired and parsed again. A defect
-// of a known kind gets a repair of the same length that keeps the text in the
-// document. For any other defect the run of lines at it is replaced by line
-// breaks of the same length. Offsets stay valid. The blanked runs are returned
-// in prepared coordinates so the caller can record them as exclusions; nothing
-// in them is extracted as prose.
+// of a known kind gets a repair that keeps the text in the document: a marker
+// in each zero-width table cell, mapped to an empty source span, or a rewrite
+// of the same length. For any other defect the run of lines at it is replaced
+// by line breaks of the same length. Offsets stay valid. The blanked runs are
+// returned in prepared coordinates so the caller can record them as
+// exclusions; nothing in them is extracted as prose.
 func parseMarkdownBlocks(ctx context.Context, input markdownInput) (syntaxTree, markdownInput, []document.Span, error) {
-	syntax, err := parseSyntax(ctx, input.source, "markdown")
+	syntax, input, err := parseFilledBlocks(ctx, input)
 	if err == nil || !errors.Is(err, errInvalidSyntax) {
 		return syntax, input, nil, err
 	}
@@ -50,6 +51,27 @@ func parseMarkdownBlocks(ctx context.Context, input markdownInput) (syntaxTree, 
 		}
 	}
 	return syntaxTree{}, input, nil, err
+}
+
+// parseFilledBlocks parses the prepared document. When the grammar rejects it
+// and a table row has a zero-width cell, the cells are filled and the document
+// is parsed once more. The grammar reports such a row as an error; it used to
+// build the row outside its table without one. Filling comes before any run is
+// blanked, as in retryAfterOrphan, so the table is read and not excluded. The
+// filled input is returned even when the grammar still rejects it, and
+// recovery goes on from there. A caller that already holds blanked runs has an
+// input without such cells, so the markers move none of them.
+func parseFilledBlocks(ctx context.Context, input markdownInput) (syntaxTree, markdownInput, error) {
+	syntax, err := parseSyntax(ctx, input.source, "markdown")
+	if err == nil || !errors.Is(err, errInvalidSyntax) {
+		return syntax, input, err
+	}
+	filled, _, ok := fillEmptyCells(input, nil)
+	if !ok {
+		return syntaxTree{}, input, err
+	}
+	syntax, err = parseSyntax(ctx, filled.source, "markdown")
+	return syntax, filled, err
 }
 
 // markdownRecovery is the state of one recovery: the bytes that the block

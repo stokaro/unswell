@@ -22,6 +22,7 @@ func (r *sourceReader) csharpLiteral(node *ts.Node, text, kind string) (literalS
 		if strings.Contains(text[:quote], "@") {
 			spec.mode = "csharp-verbatim"
 		}
+		spec.braces = kind == "interpolated_string_expression"
 		return spec, err
 	}
 	span := syntaxSpan(node, 0)
@@ -54,6 +55,9 @@ func csharpRawLiteral(source []byte, span document.Span) (literalSpec, error) {
 }
 
 func literalSegment(builder *mapping.Builder, source []byte, start, end int, spec literalSpec) error {
+	if spec.braces {
+		return csharpBraces(builder, source, start, end, spec.mode)
+	}
 	if spec.indent == "" {
 		return literalSource(builder, source, start, end, spec.mode)
 	}
@@ -75,6 +79,30 @@ func literalSegment(builder *mapping.Builder, source []byte, start, end int, spe
 		start = lineEnd
 	}
 	return nil
+}
+
+// csharpBraces decodes the text between two interpolations of an ordinary or
+// verbatim interpolated string. There a doubled brace is one literal brace. A
+// single brace is no text: the grammar reads $"{{{name}}}" without its
+// interpolation, so such a brace is reported and the expression never becomes
+// prose.
+func csharpBraces(builder *mapping.Builder, source []byte, start, end int, mode string) error {
+	for start < end {
+		brace := bytes.IndexAny(source[start:end], "{}")
+		if brace < 0 {
+			break
+		}
+		brace += start
+		if err := literalSource(builder, source, start, brace, mode); err != nil {
+			return err
+		}
+		if brace+1 >= end || source[brace+1] != source[brace] {
+			return fmt.Errorf("csharp interpolated string has an unpaired brace at byte %d", brace)
+		}
+		builder.Add(string(source[brace]), document.Span{Start: brace, End: brace + 2})
+		start = brace + 2
+	}
+	return literalSource(builder, source, start, end, mode)
 }
 
 func csharpIndent(line []byte, indent string) (int, error) {

@@ -286,13 +286,15 @@ reject. An unclosed JSX element and a damaged tag or expression are still
 errors of the file.
 
 The inline grammar can also accept a block and drop a code span that holds a
-`<`, as in ``Use `<total target-rule diagnostics>` here.`` It gives no error.
-Then the rules read the words of the span as prose, and the grammar can take
-the text between two such spans for code. The extractor parses such a block
-again with the bracket masked for the grammar; it does not parse a block again
-when the grammar reads its spans. It uses the new reading only when the grammar
-returns a code span at the bytes of each span that CommonMark pairs; otherwise
-the first reading stays.
+`<`, as in ``Pass `<name` and `value` here.`` It gives no error. Then the rules
+read the words of the span as prose, and the grammar can take the text between
+two such spans for code. The extractor parses such a block again with the
+bracket masked for the grammar; it does not parse a block again when the
+grammar reads its spans. It uses the new reading only when the grammar returns
+a code span at the bytes of each span that CommonMark pairs; otherwise the
+first reading stays. The grammar rejects other blocks of this kind, such as
+``Use `<total target-rule diagnostics>` here.``; those get the code span repair
+of a rejected block.
 
 In a block that the grammar accepts, an unfinished tag has the same reading.
 There the grammar reads `<ins data="x"` as text; the extractor therefore applies
@@ -306,6 +308,14 @@ adapter handles this boundary without changing source bytes. Rows with two or
 more pipes still support empty cells. A table that the grammar still builds
 with an orphaned delimiter is excluded as an `unparsed` run; see the [boundary investigation](../research/parsers/markdown-lone-pipe.md).
 
+A tilde with no tilde beside it is text, as in `~90 rows` or `~/config`. Two
+tildes on each side mark strikethrough, and those delimiters stay out of the
+prose. The pinned inline scanner opens a strikethrough at a single tilde. When
+nothing closes it, the grammar drops the strong emphasis that follows in the
+same block without an error, so `**all**` would reach the rules with its
+asterisks. A scanner adapter gives a lone tilde no delimiter token and changes
+no source bytes.
+
 There is no dedicated Zsh grammar in this backend. Zsh uses the Bash grammar;
 extended Zsh syntax can fail explicitly. Bash also has upstream parsing limits
 (including some inline regular expressions and mixed quoted patterns). Our shell
@@ -314,9 +324,12 @@ forms. Fish receives a synthetic final newline when one is absent; this contribu
 no prose and leaves reported coordinates unchanged.
 
 C# raw strings support delimiter widths and closing-delimiter indentation.
-The pinned grammar rejects some valid escaped-brace forms in ordinary interpolated
-strings (such as `$"Read {{literal}}."`), and such input fails explicitly. Regular
-interpolations and raw interpolations use protected expression boundaries.
+In ordinary and verbatim interpolated strings a doubled brace is one literal
+brace: `$"Read {{literal}}."` gives the prose `Read {literal}.` The pinned grammar
+does not read an interpolation that directly follows a doubled brace (such as
+`$"{{{name}}}"`). That input fails explicitly, as does any other single brace
+outside an interpolation. Regular interpolations and raw interpolations use
+protected expression boundaries.
 
 Extraction reads individual literal syntax: it does not evaluate concatenation,
 formatting calls, runtime values or unquoted shell arguments. JSX text nodes are
