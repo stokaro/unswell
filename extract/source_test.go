@@ -201,7 +201,6 @@ func TestIncompleteSourceIsRejected(t *testing.T) {
 		{"Bash", document.Bash, "echo \"unfinished"},
 		{"PowerShell", document.PowerShell, "$value = \"unfinished"},
 		{"C#", document.CSharp, "class Sample { string value = \"unfinished"},
-		{"C# escaped interpolation braces", document.CSharp, "class Sample { string value = $\"Read {{literal}}.\"; }"},
 		{"YAML quote", document.YAML, "message: \"unfinished\n"},
 		{"YAML mapping", document.YAML, "message: text: trailing\n"},
 		{"Zsh extended syntax", document.Zsh, "print ${(@f)value}"},

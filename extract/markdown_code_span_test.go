@@ -20,9 +20,10 @@ func exclusionList(doc *document.Document) []string {
 	return list
 }
 
-// The inline grammar accepts each block but drops a code span that holds a
-// "<": no error, the words of the span in the prose, and sometimes a span made
-// of the text between two real spans. Each span is now protected.
+// The inline grammar drops a code span that holds a "<": the words of the span
+// in the prose, and sometimes a span made of the text between two real spans.
+// It reports an error for most of these blocks and still accepts some without
+// one, as in the last row. Each span is protected in both cases.
 func TestMarkdownProtectsCodeSpansWithAngleBrackets(t *testing.T) {
 	for _, tc := range []markdownCase{
 		{
@@ -64,6 +65,12 @@ func TestMarkdownProtectsCodeSpansWithAngleBrackets(t *testing.T) {
 			source:   strings.Repeat("`key` and ", 70) + "`STRUCT<a INT64>` last.\n",
 			blocks:   []string{"paragraph: " + strings.Repeat("\x00 and ", 70) + "\x00 last."},
 			excluded: []string{"inline-protected: `STRUCT<a INT64>`", "inline-protected: `key`"},
+		},
+		{
+			name:     "span whose backtick the grammar pairs with the next span",
+			source:   "Pass `<name` and `value` here.\n",
+			blocks:   []string{"paragraph: Pass \x00 and \x00 here."},
+			excluded: []string{"inline-protected: `<name`", "inline-protected: `value`"},
 		},
 	} {
 		t.Run(tc.name, func(t *testing.T) {

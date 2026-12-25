@@ -16,6 +16,9 @@ func TestCSharpStrings(t *testing.T) {
 		{"verbatim leading quote", `@"""Read the manual."""`, `"Read the manual."`},
 		{"interpolated", `$"It is {name} to note that."`, "It is  \x00  to note that."},
 		{"verbatim interpolated", `$@"Read {name} at C:\docs."`, "Read  \x00  at C:\\docs."},
+		{"interpolated escaped braces", `$"Read {{literal}}."`, "Read {literal}."},
+		{"verbatim interpolated escaped braces", `$@"Read ""{{literal}}"" at C:\docs."`, `Read "{literal}" at C:\docs.`},
+		{"escaped brace after an interpolation", `$"Read {name}}} and {{{{twice}}}}."`, "Read  \x00 } and {{twice}}."},
 		{"raw", `"""Let's read "the manual"."""`, `Let's read "the manual".`},
 		{"four delimiters", `""""Read """the manual""".""""`, `Read """the manual""".`},
 		{"raw interpolated", `$$"""It is {{name}} to note that {literal}."""`, "It is  \x00  to note that {literal}."},
@@ -36,6 +39,44 @@ func TestCSharpStrings(t *testing.T) {
 			c.Assert(doc.Blocks, qt.HasLen, 1)
 			c.Assert(doc.Blocks[0].Text, qt.Equals, tc.text)
 			assertSourceMap(c, doc, source)
+		})
+	}
+}
+
+// A doubled brace of an interpolated string is one character of the prose and
+// maps to both of its bytes.
+func TestCSharpEscapedBraceMapsToBothBytes(t *testing.T) {
+	c := qt.New(t)
+	source := `class Sample { string message = $"Read {{literal}}."; }`
+	doc, err := extract.Parse(t.Context(), document.Source{Name: "sample.cs", Format: document.CSharp, Bytes: []byte(source)},
+		extract.Options{})
+	c.Assert(err, qt.IsNil)
+	c.Assert(doc.Blocks, qt.HasLen, 1)
+	block := doc.Blocks[0]
+	c.Assert(block.Text, qt.Equals, "Read {literal}.")
+	for index, brace := range map[int]string{5: "{{", 13: "}}"} {
+		spans := block.Spans(index, index+1)
+		c.Assert(spans, qt.HasLen, 1)
+		c.Assert(source[spans[0].Start:spans[0].End], qt.Equals, brace)
+	}
+}
+
+// The grammar reads an interpolation that follows a doubled brace as text, and
+// a single closing brace is no valid text. Neither may reach the rules as
+// prose, so the string fails with the position of the brace.
+func TestCSharpUnpairedInterpolationBraceFailsExtraction(t *testing.T) {
+	for _, row := range []struct{ name, literal, want string }{
+		{"interpolation inside doubled braces", `$"Read {{{name}}}."`, "csharp interpolated string has an unpaired brace at byte 41"},
+		{"single closing brace", `$"Read } here."`, "csharp interpolated string has an unpaired brace at byte 39"},
+		{"verbatim", `$@"Read {{{name}}}."`, "csharp interpolated string has an unpaired brace at byte 42"},
+	} {
+		t.Run(row.name, func(t *testing.T) {
+			c := qt.New(t)
+			source := "class Sample { string message = " + row.literal + "; }"
+			doc, err := extract.Parse(t.Context(), document.Source{Name: "sample.cs", Format: document.CSharp, Bytes: []byte(source)},
+				extract.Options{})
+			c.Assert(err, qt.ErrorMatches, row.want)
+			c.Assert(doc.Blocks, qt.HasLen, 0)
 		})
 	}
 }

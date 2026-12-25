@@ -70,11 +70,19 @@ func acquireParser(name string) (*ts.Parser, error) {
 		return nil, err
 	}
 	parser := ts.NewParser(lang)
-	if name == "cpp" {
+	// Select routes per parser: do not change another library user's defaults.
+	switch name {
+	case "cpp":
 		// Keep the compact route used by 0.53.0. The production route in
 		// 0.55.0 marks valid empty raw-string content as a missing token.
-		// Select per parser: do not change another library user's defaults.
 		parser.SetAdmissionCandidateRoute(true)
+	case "c":
+		// Keep the engine used through 0.57.0. From 0.58.0 the C grammar runs
+		// by default on a core that follows the reference runtime. There the
+		// escape of a line continuation ends after the carriage return, so a
+		// string literal continued across CRLF loses its closing quote and
+		// the file is rejected.
+		parser.SetAdmissionCandidateRoute(false)
 	}
 	parser.SetLogger(nil)
 	return parser, nil
@@ -133,9 +141,11 @@ func syntaxLanguage(name string) (*ts.Language, error) {
 	if name == "markdown" {
 		return markdownSyntaxLanguage()
 	}
+	if name == "markdown_inline" {
+		return markdownInlineSyntaxLanguage()
+	}
 	loaders := map[string]func() *ts.Language{
-		"markdown_inline": grammars.MarkdownInlineLanguage,
-		"go":              grammars.GoLanguage, "javascript": grammars.JavascriptLanguage,
+		"go": grammars.GoLanguage, "javascript": grammars.JavascriptLanguage,
 		"typescript": grammars.TypescriptLanguage, "tsx": grammars.TsxLanguage,
 		"python": grammars.PythonLanguage, "rust": grammars.RustLanguage,
 		"java": grammars.JavaLanguage, "c": grammars.CLanguage, "cpp": grammars.CppLanguage,

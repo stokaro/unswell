@@ -35,6 +35,14 @@ without relaxing missing-node checks or changing the process-wide default for
 other library users. Blackbox tests cover empty tagged and untagged literals,
 encoding prefixes, surrounding prose, source ranges, reuse, and malformed input.
 
+Select the production route explicitly for each C parser. From gotreesitter
+0.58.0 the C grammar runs by default on a parser core that follows the reference
+C runtime. There the escape of a line continuation ends after the carriage
+return, so a string literal continued across CRLF loses its closing quote and
+the file is rejected. The production route keeps the engine used through 0.57.0,
+which reads that literal. In 0.58.0 the C++ grammar does not run on the new
+core. A blackbox test holds the continuation for both formats.
+
 The pinned Markdown scanner accepts pipe-only lines as delimiter rows, which can
 interrupt a table before an empty data row. Prepare its block input with one
 synthetic marker per empty cell on those lines. A sorted insertion map translates
@@ -45,6 +53,16 @@ line belongs to a table, paragraph, quote or protected block. A lone pipe remain
 unchanged because GitHub's GFM renderer does not accept it as an empty table row.
 The pinned grammar can leave orphaned delimiter tokens for this boundary; reject
 that incomplete tree rather than silently omitting the following prose.
+
+Decode an owned inline grammar instance and keep a tilde that has no tilde
+beside it out of the strikethrough delimiters. From gotreesitter 0.58.0 the
+inline scanner follows the reference scanner and opens a strikethrough at a
+single tilde. When nothing closes it, as in `~90 rows in **all** tables`, the
+grammar drops the strong emphasis after it without an error and its delimiters
+reach the prose. The adapter returns no delimiter token for such a tilde, as
+the scanner did through 0.57.0, and leaves the shared grammar unchanged.
+Blackbox tests cover approximations, paths, both strong delimiters, paired
+single tildes, and double-tilde strikethrough.
 
 The block scanner can flatten the first block's wrapper and needs a line ending
 to finish some nodes at EOF. Frame nonempty block input with a synthetic paragraph
