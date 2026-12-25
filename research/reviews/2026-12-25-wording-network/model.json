@@ -1,0 +1,114 @@
+{
+ "format": "unswell-wording-network-v1",
+ "tensors": [
+  [
+   "word.weight",
+   [
+    559,
+    32
+   ]
+  ],
+  [
+   "tag.weight",
+   [
+    49,
+    32
+   ]
+  ],
+  [
+   "cap.weight",
+   [
+    4,
+    32
+   ]
+  ],
+  [
+   "convs.0.weight",
+   [
+    48,
+    32,
+    1
+   ]
+  ],
+  [
+   "convs.0.bias",
+   [
+    48
+   ]
+  ],
+  [
+   "convs.1.weight",
+   [
+    48,
+    32,
+    3
+   ]
+  ],
+  [
+   "convs.1.bias",
+   [
+    48
+   ]
+  ],
+  [
+   "convs.2.weight",
+   [
+    48,
+    32,
+    5
+   ]
+  ],
+  [
+   "convs.2.bias",
+   [
+    48
+   ]
+  ],
+  [
+   "out.weight",
+   [
+    1,
+    144
+   ]
+  ],
+  [
+   "out.bias",
+   [
+    1
+   ]
+  ]
+ ],
+ "parameters": 33697,
+ "weights_sha256": "d83c75a0b8bd4739947d32aa459614de540718e701163205f8dd6a49532f5c07",
+ "vocabulary_sha256": "9f617bfe3c1f80ea147700cc85763a55d8e6b16c8cec4305567409e645c95982",
+ "config": {
+  "vocabulary": 500,
+  "klass": 0.3,
+  "pair": 1.0,
+  "mirror": 1.0,
+  "short": 1.0,
+  "dim": 32,
+  "filters": 48,
+  "kernels": "1,3,5",
+  "dropout": 0.25,
+  "steps": 400,
+  "lr": 0.003,
+  "decay": 0.001,
+  "crop": 384,
+  "batch": 12,
+  "folds": 5,
+  "only_folds": "",
+  "seed": 1,
+  "threads": 3,
+  "holdout_model": "",
+  "structure": 0,
+  "drop_cells": 1,
+  "save": "data/final.pt",
+  "pair_crop": 384
+ },
+ "calibration": {
+  "pages": 379,
+  "slope": 1.0578446927894676,
+  "bias": -0.46445718152096926
+ }
+}
