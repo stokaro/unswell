@@ -66,12 +66,13 @@ def main():
     parser.add_argument("out")
     parser.add_argument("--target", type=int, default=6000)
     parser.add_argument("--limit", type=int, default=90000)
+    parser.add_argument("--skip", type=int, default=0)
     options = parser.parse_args()
     out = Path(options.out)
     out.mkdir(parents=True, exist_ok=True)
     projects = [p for p in json.load(open(options.index))["projects"] if LOW <= p["_last-serial"] < CUTOFF]
     random.Random(20261224).shuffle(projects)
-    projects = projects[:options.limit]
+    projects = projects[options.skip:options.skip + options.limit]
     print(f"{len(projects)} candidates", flush=True)
     kept = 0
     with (out / "manifest.jsonl").open("a") as manifest, concurrent.futures.ThreadPoolExecutor(8) as pool:
