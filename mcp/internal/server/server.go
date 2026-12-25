@@ -3,9 +3,11 @@ package server
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
 	"time"
 
+	"github.com/modelcontextprotocol/go-sdk/jsonrpc"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 
 	"github.com/stokaro/unswell"
@@ -134,7 +136,25 @@ func (c *checker) check(ctx context.Context, _ *mcp.CallToolRequest, input Check
 	if err != nil {
 		outcome = "error"
 	}
-	return &mcp.CallToolResult{IsError: err != nil}, CheckOutput{Outcome: outcome, Result: result}, nil
+	output := CheckOutput{Outcome: outcome, Result: result}
+	if err != nil {
+		return errorResult(output)
+	}
+	return nil, output, nil
+}
+
+// errorResult keeps the evidence of a failed check on its MCP error result.
+// From version 1.9.0 the SDK encodes a typed handler's output only for a result
+// without IsError. The error result therefore carries the structured JSON and
+// its text copy itself, in the form the SDK gives the other outcomes.
+func errorResult(output CheckOutput) (*mcp.CallToolResult, CheckOutput, error) {
+	evidence, err := json.Marshal(output)
+	if err != nil {
+		// The SDK answers an unencodable output of the other outcomes with a protocol error too.
+		return nil, CheckOutput{}, &jsonrpc.Error{Code: jsonrpc.CodeInternalError, Message: fmt.Sprintf("marshaling output: %v", err)}
+	}
+	return &mcp.CallToolResult{IsError: true, StructuredContent: json.RawMessage(evidence),
+		Content: []mcp.Content{&mcp.TextContent{Text: string(evidence)}}}, output, nil
 }
 
 func (c *checker) describe(ctx context.Context, _ *mcp.CallToolRequest, input DescribeInput) (*mcp.CallToolResult, Description, error) {

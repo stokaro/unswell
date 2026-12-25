@@ -5,6 +5,7 @@ package selfcheck
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
 	"testing"
 
@@ -196,7 +197,22 @@ func corruptCodeOnlyServer(t *testing.T, engine *unswell.Engine, defect string) 
 				c.Assert(analyzeErr, qt.ErrorMatches, "scan contains no applicable English prose")
 				corruptCodeOnlyReply(&result, &outcome, defect)
 			}
-			return &mcp.CallToolResult{IsError: outcome == "error"}, server.CheckOutput{Outcome: outcome, Result: normalize(result)}, nil
+			output := server.CheckOutput{Outcome: outcome, Result: normalize(result)}
+			if outcome != "error" {
+				return nil, output, nil
+			}
+			return errorReply(output)
 		})
 	return instance
+}
+
+// errorReply attaches the output to an error result itself, as the Unswell
+// server does: the SDK encodes a typed handler's output only for a result without IsError.
+func errorReply(output server.CheckOutput) (*mcp.CallToolResult, server.CheckOutput, error) {
+	evidence, err := json.Marshal(output)
+	if err != nil {
+		return nil, server.CheckOutput{}, err
+	}
+	return &mcp.CallToolResult{IsError: true, StructuredContent: json.RawMessage(evidence),
+		Content: []mcp.Content{&mcp.TextContent{Text: string(evidence)}}}, output, nil
 }
