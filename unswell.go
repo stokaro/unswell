@@ -21,6 +21,7 @@ import (
 	"github.com/stokaro/unswell/config"
 	"github.com/stokaro/unswell/document"
 	"github.com/stokaro/unswell/feature"
+	"github.com/stokaro/unswell/internal/wording"
 	"github.com/stokaro/unswell/nlp"
 	"github.com/stokaro/unswell/nlp/english"
 	"github.com/stokaro/unswell/rule"
@@ -82,6 +83,7 @@ type Engine struct {
 	rules                 []rule.Rule
 	descriptors           []rule.Descriptor
 	nlp                   nlp.Provider
+	wording               *wording.Network
 	capabilities          []nlp.Capability
 	jobs                  int
 	includeSource         bool
@@ -118,12 +120,8 @@ func New(options Options) (*Engine, error) {
 	if err := e.configure(options); err != nil {
 		return nil, err
 	}
-	e.nlp = options.NLP
-	if e.nlp == nil {
-		e.nlp, err = english.New()
-		if err != nil {
-			return nil, err
-		}
+	if err := e.loadModels(options.NLP); err != nil {
+		return nil, err
 	}
 	if err := e.planCapabilities(); err != nil {
 		return nil, err
@@ -473,4 +471,23 @@ func (e *Engine) finish(result RunResult, err error) (RunResult, error) {
 	}
 	result.Gate.Passed = len(result.Gate.Reasons) == 0 || e.noGate
 	return result, nil
+}
+
+// loadModels takes the injected language provider or the builtin one, and the
+// embedded network of the page index.
+func (e *Engine) loadModels(provider nlp.Provider) error {
+	e.nlp = provider
+	if e.nlp == nil {
+		builtinProvider, err := english.New()
+		if err != nil {
+			return err
+		}
+		e.nlp = builtinProvider
+	}
+	network, err := wording.Load()
+	if err != nil {
+		return err
+	}
+	e.wording = network
+	return nil
 }

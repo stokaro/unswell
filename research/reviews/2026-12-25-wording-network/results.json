@@ -1,0 +1,210 @@
+{
+ "matched": {
+  "blog, plain": {
+   "pages": 77,
+   "sources": 77,
+   "auc_two_readings": 0.774,
+   "auc_wording": 0.943,
+   "difference_95": [
+    0.092,
+    0.246
+   ],
+   "high_two_readings": 24,
+   "high_index": 27,
+   "above_low_two_readings": 53,
+   "above_low_index": 62
+  },
+  "blog, guided": {
+   "pages": 77,
+   "sources": 77,
+   "auc_two_readings": 0.879,
+   "auc_wording": 0.998,
+   "difference_95": [
+    0.064,
+    0.184
+   ],
+   "high_two_readings": 45,
+   "high_index": 51,
+   "above_low_two_readings": 67,
+   "above_low_index": 72
+  },
+  "document, generate, claude-haiku-4-5-20251001": {
+   "pages": 76,
+   "sources": 38,
+   "auc_two_readings": 0.801,
+   "auc_wording": 0.995,
+   "difference_95": [
+    0.106,
+    0.289
+   ],
+   "high_two_readings": 23,
+   "high_index": 45,
+   "above_low_two_readings": 56,
+   "above_low_index": 71
+  },
+  "document, polish, claude-haiku-4-5-20251001": {
+   "pages": 76,
+   "sources": 38,
+   "auc_two_readings": 0.58,
+   "auc_wording": 0.683,
+   "difference_95": [
+    0.034,
+    0.164
+   ],
+   "high_two_readings": 6,
+   "high_index": 9,
+   "above_low_two_readings": 20,
+   "above_low_index": 22
+  },
+  "document, generate, gpt-5.6-luna": {
+   "pages": 76,
+   "sources": 38,
+   "auc_two_readings": 0.917,
+   "auc_wording": 0.999,
+   "difference_95": [
+    0.032,
+    0.136
+   ],
+   "high_two_readings": 47,
+   "high_index": 60,
+   "above_low_two_readings": 68,
+   "above_low_index": 76
+  },
+  "document, polish, gpt-5.6-luna": {
+   "pages": 76,
+   "sources": 38,
+   "auc_two_readings": 0.656,
+   "auc_wording": 0.83,
+   "difference_95": [
+    0.089,
+    0.264
+   ],
+   "high_two_readings": 3,
+   "high_index": 7,
+   "above_low_two_readings": 36,
+   "above_low_index": 42
+  },
+  "document, generate, private-host/Qwen3.6-35B-A3B": {
+   "pages": 76,
+   "sources": 38,
+   "auc_two_readings": 0.907,
+   "auc_wording": 0.996,
+   "difference_95": [
+    0.031,
+    0.154
+   ],
+   "high_two_readings": 30,
+   "high_index": 47,
+   "above_low_two_readings": 68,
+   "above_low_index": 73
+  },
+  "document, polish, private-host/Qwen3.6-35B-A3B": {
+   "pages": 75,
+   "sources": 38,
+   "auc_two_readings": 0.578,
+   "auc_wording": 0.634,
+   "difference_95": [
+    -0.012,
+    0.114
+   ],
+   "high_two_readings": 5,
+   "high_index": 5,
+   "above_low_two_readings": 26,
+   "above_low_index": 26
+  }
+ },
+ "human": {
+  "human-fresh": {
+   "pages": 1037,
+   "high_two_readings": 27,
+   "high_index": 30,
+   "share": 0.029,
+   "share_95": [
+    0.02,
+    0.041
+   ],
+   "above_low_two_readings": 219,
+   "above_low_index": 231
+  },
+  "human-readme": {
+   "pages": 562,
+   "high_two_readings": 22,
+   "high_index": 25,
+   "share": 0.044,
+   "share_95": [
+    0.03,
+    0.065
+   ],
+   "above_low_two_readings": 116,
+   "above_low_index": 123
+  },
+  "human-documents": {
+   "pages": 337,
+   "high_two_readings": 14,
+   "high_index": 15,
+   "share": 0.045,
+   "share_95": [
+    0.027,
+    0.072
+   ],
+   "above_low_two_readings": 83,
+   "above_low_index": 91
+  },
+  "human-style-guide": {
+   "pages": 338,
+   "high_two_readings": 14,
+   "high_index": 15,
+   "share": 0.044,
+   "share_95": [
+    0.027,
+    0.072
+   ],
+   "above_low_two_readings": 96,
+   "above_low_index": 104
+  },
+  "human-blog": {
+   "pages": 74,
+   "high_two_readings": 3,
+   "high_index": 3,
+   "share": 0.041,
+   "share_95": [
+    0.014,
+    0.113
+   ],
+   "above_low_two_readings": 18,
+   "above_low_index": 18
+  }
+ },
+ "cleanup": {
+  "two": {
+   "pairs": 179,
+   "lower": 82,
+   "higher": 26,
+   "share": 0.759,
+   "auc": 0.885
+  },
+  "index": {
+   "pairs": 179,
+   "lower": 87,
+   "higher": 29,
+   "share": 0.75,
+   "auc": 0.936
+  }
+ },
+ "caught_at_5_percent": {
+  "two": {
+   "plain": 0.32,
+   "guided": 0.73
+  },
+  "wording": {
+   "plain": 0.64,
+   "guided": 0.92
+  }
+ },
+ "bars": {
+  "1. blog posts": true,
+  "2. documents of each writer": true,
+  "3. cleanup pairs": true,
+  "4. new human pages, amended": true
+ }
+}

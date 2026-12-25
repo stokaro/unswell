@@ -1,0 +1,215 @@
+// Command prep reads Markdown pages and writes, one JSON line per page, the
+// prose that the unswell engine extracts: blocks, sentences, tokens with their
+// part-of-speech tags, and the AI-sounding index of the page.
+//
+// usage: prep <cache dir> <keys file> <out jsonl>
+package main
+
+import (
+	"bufio"
+	"context"
+	"encoding/json"
+	"fmt"
+	"os"
+	"path/filepath"
+	"runtime"
+	"strings"
+	"sync"
+	"unicode"
+
+	"github.com/stokaro/unswell"
+	"github.com/stokaro/unswell/document"
+	"github.com/stokaro/unswell/extract"
+	"github.com/stokaro/unswell/nlp"
+	"github.com/stokaro/unswell/nlp/english"
+)
+
+// nonLatinProse mirrors the engine's guard: a block of mostly non-Latin
+// letters is excluded from analysis.
+func nonLatinProse(text string) bool {
+	letters, nonLatin := 0, 0
+	for _, r := range text {
+		if !unicode.IsLetter(r) {
+			continue
+		}
+		letters++
+		if !unicode.In(r, unicode.Latin) {
+			nonLatin++
+		}
+	}
+	return letters >= 20 && nonLatin*2 > letters
+}
+
+type sentence struct {
+	Text   string     `json:"t"`
+	Start  int        `json:"a"`
+	End    int        `json:"b"`
+	Words  int        `json:"w"`
+	Tokens [][]string `json:"k"`
+}
+
+type block struct {
+	Kind      string     `json:"kind"`
+	Excluded  bool       `json:"x,omitempty"`
+	Start     int        `json:"a"`
+	End       int        `json:"b"`
+	Words     int        `json:"w"`
+	ListDepth int        `json:"ld,omitempty"`
+	Ordered   bool       `json:"lo,omitempty"`
+	Context   []string   `json:"ctx,omitempty"`
+	Sentences []sentence `json:"s,omitempty"`
+}
+
+type page struct {
+	Key     string         `json:"key"`
+	Error   string         `json:"error,omitempty"`
+	Bytes   int            `json:"bytes"`
+	Words   int            `json:"words"`
+	Status  string         `json:"status,omitempty"`
+	Index   int            `json:"index"`
+	Marks   int            `json:"marks"`
+	Rhythm  int            `json:"rhythm"`
+	Signals map[string]int `json:"signals,omitempty"`
+	RunSent map[string]int `json:"run_sentences,omitempty"`
+	Blocks  []block        `json:"blocks,omitempty"`
+}
+
+func flag(value bool) string {
+	if value {
+		return "1"
+	}
+	return "0"
+}
+
+func prepare(ctx context.Context, engine *unswell.Engine, provider *english.Provider, key string, data []byte) page {
+	out := page{Key: key, Bytes: len(data)}
+	src := document.Source{Name: key + ".md", Format: document.Markdown, Bytes: data}
+	doc, err := extract.Parse(ctx, src, extract.Options{})
+	if err != nil {
+		out.Error = "parse: " + err.Error()
+		return out
+	}
+	capabilities := []nlp.Capability{nlp.Tokens, nlp.Sentences, nlp.POS}
+	for i := range doc.Blocks {
+		b := &doc.Blocks[i]
+		if b.Excluded {
+			continue
+		}
+		if nonLatinProse(b.Text) {
+			b.Excluded = true
+			continue
+		}
+		sentences, err := provider.Analyze(ctx, b.MappedText, capabilities)
+		if err != nil {
+			out.Error = "nlp: " + err.Error()
+			return out
+		}
+		for j := range sentences {
+			b.Words += sentences[j].Words
+		}
+		b.Sentences = sentences
+		doc.Words += b.Words
+	}
+	out.Words = doc.Words
+	for _, b := range doc.Blocks {
+		item := block{Kind: b.Kind, Excluded: b.Excluded, Start: b.Span.Start, End: b.Span.End, Words: b.Words, Context: b.Context}
+		if b.List != nil {
+			item.ListDepth = b.List.Depth + 1
+			item.Ordered = b.List.Ordered
+		}
+		for _, s := range b.Sentences {
+			one := sentence{Text: s.Text, Start: s.Span.Start, End: s.Span.End, Words: s.Words}
+			for _, t := range s.Tokens {
+				one.Tokens = append(one.Tokens, []string{t.Text, t.Tag, flag(t.Word), flag(t.Protected)})
+			}
+			item.Sentences = append(item.Sentences, one)
+		}
+		out.Blocks = append(out.Blocks, item)
+	}
+	result, err := engine.Analyze(ctx, src)
+	if err != nil {
+		out.Error = "analyze: " + err.Error()
+		return out
+	}
+	if len(result.Documents) == 1 && result.Documents[0].AISounding != nil {
+		ai := result.Documents[0].AISounding
+		out.Status = ai.Status
+		out.Index = ai.Index
+		if ai.Readings != nil {
+			out.Marks, out.Rhythm = ai.Readings.Marks, ai.Readings.Rhythm
+		}
+		out.Signals, out.RunSent = map[string]int{}, map[string]int{}
+		for _, signal := range ai.Signals {
+			out.Signals[signal.Name] = signal.Count
+			if signal.Sentences > 0 {
+				out.RunSent[signal.Name] = signal.Sentences
+			}
+		}
+	}
+	return out
+}
+
+func main() {
+	if len(os.Args) != 4 {
+		fmt.Fprintln(os.Stderr, "usage: prep <cache dir> <keys file> <out jsonl>")
+		os.Exit(2)
+	}
+	engine, err := unswell.New(unswell.Options{NoGate: true})
+	if err != nil {
+		panic(err)
+	}
+	provider, err := english.New()
+	if err != nil {
+		panic(err)
+	}
+	raw, err := os.ReadFile(os.Args[2])
+	if err != nil {
+		panic(err)
+	}
+	keys := strings.Fields(string(raw))
+	results := make([]page, len(keys))
+	var group sync.WaitGroup
+	jobs := make(chan int)
+	for range runtime.NumCPU() {
+		group.Add(1)
+		go func() {
+			defer group.Done()
+			for index := range jobs {
+				data, err := os.ReadFile(filepath.Join(os.Args[1], keys[index]+".txt"))
+				if err != nil {
+					results[index] = page{Key: keys[index], Error: "read: " + err.Error()}
+					continue
+				}
+				results[index] = prepare(context.Background(), engine, provider, keys[index], data)
+			}
+		}()
+	}
+	for index := range keys {
+		jobs <- index
+	}
+	close(jobs)
+	group.Wait()
+	file, err := os.Create(os.Args[3])
+	if err != nil {
+		panic(err)
+	}
+	writer := bufio.NewWriterSize(file, 1<<20)
+	encoder := json.NewEncoder(writer)
+	encoder.SetEscapeHTML(false)
+	failed := 0
+	for _, result := range results {
+		if result.Error != "" {
+			failed++
+		}
+		if err := encoder.Encode(result); err != nil {
+			panic(err)
+		}
+	}
+	if err := writer.Flush(); err != nil {
+		panic(err)
+	}
+	if err := file.Close(); err != nil {
+		panic(err)
+	}
+	fmt.Fprintf(os.Stderr, "%d pages, %d failed\n", len(results), failed)
+}

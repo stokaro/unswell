@@ -29,7 +29,7 @@ const (
 )
 
 // aiSoundingLines reports the page index of the Markdown and MDX pages of a run: one
-// line for each page above the low level, most marked first, with its two
+// line for each page above the low level, most marked first, with its
 // readings, the place of each listed mark and what to do with it, then the
 // count by level and what the index is. A run without a measured page adds
 // nothing.
@@ -50,8 +50,9 @@ func aiSoundingLines(result unswell.RunResult) []string {
 		lines = append(lines, fmt.Sprintf("AI-sounding index over %d pages: %d high, %d elevated, %d low.",
 			len(measured), levels[unswell.AISoundingHigh], levels[unswell.AISoundingElevated], levels[unswell.AISoundingLow]))
 	}
-	return append(lines, "The index is the higher of two readings: the marks that people remove when they clean AI-sounding wording "+
-		"out of documentation, and runs of sentences that look alike. It is not a probability and does not say who wrote a page.")
+	return append(lines, "The index is the highest of three readings: the marks that people remove when they clean AI-sounding wording "+
+		"out of documentation, runs of sentences that look alike, and the wording as a small built-in network reads it. "+
+		"It is not a probability and does not say who wrote a page.")
 }
 
 // aiSoundingPages names the measured pages one by one, the high ones first,
@@ -69,15 +70,24 @@ func aiSoundingPages(measured []unswell.DocumentResult) []string {
 				continue
 			}
 			pages++
-			lines = append(lines, fmt.Sprintf("AI-sounding index: %d of 100 (%s; marks %d, rhythm %d) in %s%s",
-				doc.AISounding.Index, level, doc.AISounding.Reading(unswell.AIReadingMarks),
-				doc.AISounding.Reading(unswell.AIReadingRhythm), doc.Name, aiSignalText(*doc.AISounding)))
+			lines = append(lines, fmt.Sprintf("AI-sounding index: %d of 100 (%s; %s) in %s%s",
+				doc.AISounding.Index, level, aiReadingText(*doc.AISounding), doc.Name, aiSignalText(*doc.AISounding)))
 			var marks []string
 			marks, left = aiMarkLines(doc, left)
 			lines = append(lines, marks...)
 		}
 	}
 	return lines
+}
+
+// aiReadingText gives the readings of one page. The wording is left out where
+// the page has no such reading.
+func aiReadingText(index unswell.AISounding) string {
+	text := fmt.Sprintf("marks %d, rhythm %d", index.Reading(unswell.AIReadingMarks), index.Reading(unswell.AIReadingRhythm))
+	if index.Readings == nil || index.Readings.Wording == nil {
+		return text
+	}
+	return fmt.Sprintf("%s, wording %d", text, *index.Readings.Wording)
 }
 
 // aiMarkLines lists the places of the marks of one page, for each of its
@@ -157,8 +167,9 @@ func dashAction(text string) string {
 // replacements named at the listed marks, and that a run of sentences has
 // none.
 func aiAdviceLines(measured []unswell.DocumentResult) []string {
-	fixable, runs := false, false
+	fixable, runs, wording := false, false, false
 	for _, doc := range measured {
+		wording = wording || unswell.AILevel(doc.AISounding.Reading(unswell.AIReadingWording)) != unswell.AISoundingLow
 		marks, _ := doc.AISounding.Listed()
 		for _, mark := range marks {
 			fixable = fixable || mark.Fix != nil
@@ -173,6 +184,10 @@ func aiAdviceLines(measured []unswell.DocumentResult) []string {
 		lines = append(lines, "A run of sentences has no replacement that a command can make. Rewrite one or two of its sentences, "+
 			"and keep what they say.",
 			"Do not add an em dash anywhere: an em dash is one of the marks that this report counts.")
+	}
+	if wording {
+		lines = append(lines, "The wording reading looks at the whole page and names no place. Read the page aloud and rewrite what you "+
+			"would not say to a colleague.")
 	}
 	return lines
 }

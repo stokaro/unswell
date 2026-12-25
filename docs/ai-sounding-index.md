@@ -1,16 +1,17 @@
 # AI-sounding index and `unswell fix`
 
 `unswell check` gives every Markdown or MDX page of 150 prose words or more an
-index from 0 to 100. The index is the higher of two readings of the page. The first
+index from 0 to 100. The index is the highest of three readings of the page. The first
 counts the marks that people remove when they clean AI-sounding wording out of
 documentation. The second reads the rhythm of the sentences: runs of
 sentences that look alike, which is what remains in a page that a model wrote
 under a style guide. In effect it measures how many sentences of the page are
-short plain statements. The report lists where each mark is. `unswell fix`
+short plain statements. The third is the wording, as a small network inside the
+binary reads it. The report lists where each mark is. `unswell fix`
 removes the marks that have a mechanical replacement.
 
-The index is not a probability, and it does not say who wrote a page. Both
-readings are counted from the text, so a page gets the same index whoever
+The index is not a probability, and it does not say who wrote a page. The
+readings are taken from the text, so a page gets the same index whoever
 wrote it. A page that a person wrote can be high, and a page that a model
 wrote can be low.
 
@@ -34,15 +35,22 @@ The second reading, the rhythm:
 | `plain-sentence-run` | two or more plain statements in a row: five to twenty words each, with no question mark, exclamation mark, parenthesis, colon, semicolon, or em dash |
 | `subject-opener-run` | three or more sentences in a row whose first word is an article, a demonstrative, or a personal pronoun, such as The, This, It, or You |
 
+The third reading, the wording, has no signals and no marks. A network with 33,697
+parameters reads the frequent words and the parts of speech of the page and gives
+one number. Emoji and code are neutral to it, an em dash reads as a comma, and table
+cells are left out. It is no language model, and it runs offline in the engine.
+[ADR 0068](adr/0068-wording-reading.md) describes it. A custom language provider
+without part-of-speech tags has no such reading.
+
 Code, URLs, front matter, and quoted blocks are outside the count. A run is
 counted over the sentences of running paragraphs in the order of the page. A
 heading, a list item, a table, a quote, and a code block end a run; a blank
 line between two paragraphs does not.
 
-Each count is taken per 1,000 prose words; for a run signal it is the
+For the first two readings, each count is taken per 1,000 prose words; for a run signal it is the
 sentences in its runs. A reading is 100 times the logistic function of a
 constant plus the weighted natural logarithms of one plus each rate, as a
-whole number. The index is the higher reading.
+whole number. The index is the highest reading.
 [ADR 0059](adr/0059-page-index-and-fix.md) lists the weights of the first
 reading and [ADR 0060](adr/0060-rhythm-reading.md) those of the second.
 
@@ -70,6 +78,10 @@ first line to the last. They are findings of their own and take no part in
 the index; see [Habits of a page](page-habits.md).
 
 ## In the report
+
+The two examples are from a release without the third reading. A report now
+also gives `wording` beside `marks` and `rhythm`, and its last line names three
+readings.
 
 The lines of the index in the text report of `unswell check docs/guide.md`,
 for a page with the marks of the first reading:
@@ -106,7 +118,7 @@ The index is the higher of two readings: the marks that people remove when they 
 ```
 
 The text and Markdown reports name each page above `low`, the most marked
-first, with its two readings. They list the place of up to 60 marks in a run,
+first, with its readings. They list the place of up to 60 marks in a run,
 and each line says what to do with its mark: the replacement that
 `unswell fix` would make, the remedy of a run of sentences, or, for a stock
 word, that only you can say what the thing does.
@@ -123,7 +135,7 @@ The JSON report holds the index of every page under
 | --- | --- |
 | `status` | `available`, or `too_short` for a page below 150 prose words |
 | `index`, `level` | the index and its level |
-| `readings` | the two readings, `marks` and `rhythm`, that the index is the higher of |
+| `readings` | the readings `marks`, `rhythm`, and `wording`, that the index is the highest of; `wording` is absent without part-of-speech tags |
 | `prose_words` | the words that the rates are taken over |
 | `signals` | for each signal its reading, its count, its rate per 1,000 words, and the advice; a run signal counts runs and gives the `sentences` in them, and its rate is of those sentences |
 | `marks` | up to 200 marks in source order: the signal, the byte span, the line and column, the word of a `stock-word` mark, the `sentences` of a run, and the `fix` where a mechanical replacement exists |
@@ -188,8 +200,29 @@ that overlaps an earlier one waits for the next pass.
 
 ## Measured behavior
 
-The two readings were measured apart: the first on pages that people later
-cleaned, the second on text that a model wrote under a style guide.
+The readings were measured apart: the first on pages that people later
+cleaned, the second on text that a model wrote under a style guide, and the
+third on pages of people and of models with the same content. The numbers of the
+first two parts are of releases that had no third reading.
+
+### The wording
+
+Each page that a model wrote stands against the page of a person with the same
+content. An AUC of 0.5 is chance.
+
+| Pages of a model | AUC, first two readings | AUC, wording |
+| --- | --- | --- |
+| 77 blog posts from the facts of a human post | 0.774 | 0.943 |
+| The same under a style guide | 0.879 | 0.998 |
+| 76 long documents of each of three writers | 0.801 to 0.917 | 0.995 to 0.999 |
+| Human documents that a model edited | 0.578 to 0.656 | 0.634 to 0.830 |
+
+When 5% of the human pages are reported, the wording finds 64% of the first row
+and the older readings 32%. Of 1,037 human README texts that nothing had read,
+2.9% are `high` with the third reading and 2.6% without it. A page that a model
+only edited stays hard to hear. The
+[record](../research/reviews/2026-12-25-wording-network/README.md) has the bars,
+the threshold that failed first, and the limits.
 
 ### The marks
 

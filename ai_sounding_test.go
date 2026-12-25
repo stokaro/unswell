@@ -11,11 +11,29 @@ import (
 
 	"github.com/stokaro/unswell"
 	"github.com/stokaro/unswell/document"
+	"github.com/stokaro/unswell/rule"
 )
 
-// plainProse is ordinary documentation without any mark that the index counts:
-// its sentences differ in length and in how they start, as a person's do.
-var plainProse = "When a request arrives, the server checks the token before anything else, because an expired token is the most common " +
+// plainProse is documentation that a person wrote, without any mark that the
+// index counts. It is from the FAQ of ripgrep by Andrew Gallant, as it stood
+// before 2021, which the author placed in the public domain (Unlicense). Two
+// of its answers are joined.
+var plainProse = "If you installed ripgrep through a different means (like your system's package manager), then please reach out " +
+	"to the maintainer of that package to see whether it's possible to enable the PCRE2 feature. If you've given " +
+	"ripgrep a particularly large pattern (or a large number of smaller patterns), then it is possible that it will " +
+	"fail to compile because it hit a pre-set limit. Increasing the limit to 1GB does not necessarily mean that " +
+	"ripgrep will use that much memory. The limit just says that it's allowed to (approximately) use that much memory " +
+	"for constructing the regular expression. By default, ripgrep uses parallelism to execute its search because this " +
+	"makes the search much faster on most modern systems. This in turn means that ripgrep has a non-deterministic " +
+	"aspect to it, since the interleaving of threads during the execution of the program is itself non-deterministic. " +
+	"This has the effect of printing results in a somewhat arbitrary order, and this order can change from run to run " +
+	"of ripgrep. Most of the releases distributed by the ripgrep project here on GitHub will come bundled with PCRE2 " +
+	"enabled. "
+
+// assistantProse has none of the marks either and varies its sentences. An
+// assistant wrote it for these tests, and only the wording reading hears that.
+var assistantProse = "" +
+	"When a request arrives, the server checks the token before anything else, because an expired token is the most common " +
 	"reason for a rejection and the check costs almost nothing. Why first? Everything after it needs a read from the database. " +
 	"If the token is valid, the handler loads the account, compares its plan with the limits of the endpoint, and only then " +
 	"reads the body, which can be several megabytes for an upload. Small bodies stay in memory. A larger one goes to a " +
@@ -104,6 +122,37 @@ func TestAISoundingIndexIsLowOnPlainProse(t *testing.T) {
 	}
 }
 
+// The first two readings hear nothing in either page. The third tells the page
+// of a person from the page of an assistant.
+func TestAISoundingWordingReadsWhatTheMarksDoNot(t *testing.T) {
+	c := qt.New(t)
+	person := aiSounding(c, t, "guide.md", document.Markdown, "# Client\n\n"+plainProse+"\n")
+	assistant := aiSounding(c, t, "guide.md", document.Markdown, "# Client\n\n"+assistantProse+"\n")
+	c.Assert(person.Readings.Marks, qt.Equals, assistant.Readings.Marks)
+	c.Assert(person.Readings.Rhythm, qt.Equals, assistant.Readings.Rhythm)
+	c.Assert(person.Reading(unswell.AIReadingWording) < 10, qt.IsTrue)
+	c.Assert(assistant.Reading(unswell.AIReadingWording) >= 70, qt.IsTrue)
+	c.Assert(assistant.Index, qt.Equals, assistant.Reading(unswell.AIReadingWording))
+	c.Assert(assistant.Level, qt.Equals, unswell.AISoundingHigh)
+	// The reading has no marks, so a high page of this kind lists none.
+	listed, total := assistant.Listed()
+	c.Assert(listed, qt.HasLen, 0)
+	c.Assert(total, qt.Equals, 0)
+}
+
+// The index of a page does not depend on whether an enabled rule asked for
+// part-of-speech tags.
+func TestAISoundingWordingDoesNotDependOnTheRules(t *testing.T) {
+	c := qt.New(t)
+	text := "# Client\n\n" + assistantProse + "\n"
+	full := aiSounding(c, t, "guide.md", document.Markdown, text)
+	engine, err := unswell.New(unswell.Options{Rules: []rule.Rule{}})
+	c.Assert(err, qt.IsNil)
+	result, err := engine.Analyze(t.Context(), document.Source{Name: "guide.md", Format: document.Markdown, Bytes: []byte(text)})
+	c.Assert(err, qt.IsNil)
+	c.Assert(result.Documents[0].AISounding, qt.DeepEquals, full)
+}
+
 func TestAISoundingIndexFallsWhenMarksAreRemoved(t *testing.T) {
 	c := qt.New(t)
 	before := "# Client\n\nIt connects — then it waits — and it closes — on a timeout.\n\n" + plainProse + "\n"
@@ -112,6 +161,8 @@ func TestAISoundingIndexFallsWhenMarksAreRemoved(t *testing.T) {
 	second := aiSounding(c, t, "guide.md", document.Markdown, after)
 	c.Assert(first.Index > second.Index, qt.IsTrue, qt.Commentf("%d and %d", first.Index, second.Index))
 	c.Assert(second.Index, qt.Equals, 23)
+	// The wording is read apart from the marks: a dash reads as a comma there.
+	c.Assert(first.Readings.Wording, qt.DeepEquals, second.Readings.Wording)
 }
 
 func TestAISoundingIndexIsNotGivenWhereItWasNotMeasured(t *testing.T) {
@@ -161,7 +212,7 @@ func TestAISoundingIndexUsesTheWeightsOfItsRecord(t *testing.T) {
 		}
 		expected := int(math.Round(100 / (1 + math.Exp(-score))))
 		c.Assert(index.Readings.Marks, qt.Equals, expected, qt.Commentf(name))
-		c.Assert(index.Index, qt.Equals, expected, qt.Commentf(name))
+		c.Assert(index.Index, qt.Equals, max(expected, index.Reading(unswell.AIReadingWording)), qt.Commentf(name))
 		// The page sits in the middle of the scale, where a changed weight moves the index.
 		c.Assert(expected > 40 && expected < 90, qt.IsTrue, qt.Commentf("%s: %d", name, expected))
 	}

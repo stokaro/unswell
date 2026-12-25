@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased
+
+The AI-sounding index has a third reading, `wording`. A small network inside the
+binary, 135 KB of weights in pure Go, reads the frequent words and the parts of
+speech of a page. It hears pages of a model that have none of the marks and no
+runs of plain sentences: against a human post with the same content its AUC is
+0.943, where the two older readings give 0.774. The index is now the highest of
+three readings, so a page can get a higher index than before. The JSON report has
+`readings.wording`. The reading names no place in the page, and `unswell fix`
+cannot lower it. [ADR 0068](docs/adr/0068-wording-reading.md) has the decision.
+
 ## 0.1.0-alpha.25
 
 The checker is the same as in alpha.24. This release moves the pages of the

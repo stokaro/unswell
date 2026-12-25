@@ -16,6 +16,13 @@ diagnostic finds the intended construction and where it fires without a
 useful reason. It also records missed defects when whole pages are annotated.
 Independent human review is not a prerequisite for this work.
 
+- [2026-12-25-wording-network](2026-12-25-wording-network/README.md):
+  a small convolutional network over frequent words and parts of speech
+  separates a model's page from a human page with the same content, AUC 0.943 on
+  posts where the index had 0.774. Its first threshold failed the bar for human
+  pages; a stricter one held on 1,037 new pages. It is the third reading of the
+  page index.
+
 - [2026-11-08-source-role-rescue](2026-11-08-source-role-rescue/README.md):
   four exact new source pages distinguish empty narration from real tasks,
   safety qualifications, links, and a different quality claim. The unchanged
