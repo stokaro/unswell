@@ -97,6 +97,9 @@ func (e *Engine) summarizeSource(ctx context.Context, result *RunResult, doc doc
 		return err
 	}
 	e.assess(result, doc, estimates, origins)
+	if err := e.indexPage(ctx, result, doc); err != nil {
+		return err
+	}
 	if builder != nil {
 		if err := e.identifySource(ctx, result, doc, identities, builder); err != nil {
 			return err

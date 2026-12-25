@@ -31,7 +31,7 @@ func TestTextReportNamesThePageIndex(t *testing.T) {
 	c := qt.New(t)
 	plain := variedProse
 	one := textReport(c, t, markdownPage("guide.md", "# Client\n\n"+plain+"\n"))
-	c.Assert(one, qt.Contains, "AI-sounding index: 23 of 100 (low; marks 23, rhythm 0) in guide.md: none of its marks.\n")
+	c.Assert(one, qt.Contains, "AI-sounding index: 23 of 100 (low; marks 23, rhythm 0, wording 0) in guide.md: none of its marks.\n")
 	c.Assert(one, qt.Contains, "It is not a probability and does not say who wrote a page.")
 	c.Assert(one, qt.Not(qt.Contains), "AI-sounding index over")
 
@@ -45,8 +45,9 @@ func TestTextReportNamesThePageIndex(t *testing.T) {
 		document.Source{Name: "client.go", Format: document.Go,
 			Bytes: []byte("package client\n\n// Start opens the connection.\nfunc Start() {}\n")},
 	)
-	c.Assert(many, qt.Matches, `(?s).*AI-sounding index: \d+ of 100 \(high; marks \d+, rhythm \d+\) in b\.md: 12 em dashes\.\n.*`)
-	c.Assert(many, qt.Matches, `(?s).*AI-sounding index: \d+ of 100 \(elevated; marks \d+, rhythm \d+\) in c\.md: 1 em dash\.\n.*`)
+	c.Assert(many, qt.Matches, `(?s).*AI-sounding index: \d+ of 100 \(high; marks \d+, rhythm \d+, wording \d+\) in b\.md: 12 em dashes\.\n.*`)
+	c.Assert(many, qt.Matches, `(?s).*AI-sounding index: \d+ of 100 \(elevated; marks \d+, rhythm \d+, wording \d+\) `+
+		`in c\.md: 1 em dash\.\n.*`)
 	// The count takes Markdown and MDX pages together.
 	c.Assert(many, qt.Contains, "AI-sounding index over 4 pages: 1 high, 1 elevated, 2 low.\n")
 	// Each page above the low level lists where its marks are.
@@ -78,7 +79,7 @@ func TestTextReportListsTheMarksOfAPage(t *testing.T) {
 		"  guide.md:5:3: list item that starts with a bold label; remove the bold\n"+
 		"  guide.md:6:3: list item that starts with an emoji; remove it\n"+
 		"`unswell fix --write` makes the replacements named above. A stock word needs your own words.\n"+
-		"The index is the higher of two readings")
+		"The index is the highest of three readings")
 	c.Assert(text, qt.Not(qt.Contains), "not listed here")
 
 	// The replacement follows the place of the dash, and a dash between two numbers has none.
@@ -91,7 +92,7 @@ func TestTextReportListsTheMarksOfAPage(t *testing.T) {
 
 	// A low page has little to fix, so its marks are not listed.
 	low := textReport(c, t, markdownPage("guide.md", "# Client\n\nIt connects — then it waits. "+strings.Repeat(plain, 8)+"\n"))
-	c.Assert(low, qt.Matches, `(?s).*\(low; marks \d+, rhythm \d+\) in guide\.md: 1 em dash\.\n.*`)
+	c.Assert(low, qt.Matches, `(?s).*\(low; marks \d+, rhythm \d+, wording \d+\) in guide\.md: 1 em dash\.\n.*`)
 	c.Assert(low, qt.Not(qt.Contains), ": em dash;")
 	c.Assert(low, qt.Not(qt.Contains), "unswell fix --write")
 
@@ -108,14 +109,16 @@ func TestTextReportListsTheRunsOfSentences(t *testing.T) {
 	even := strings.Repeat("The server reads the request and sends the response to the client. ", 16)
 	text := textReport(c, t, markdownPage("guide.md", "# Client\n\n"+even+"\n"))
 	// A page without any of the marks is read by the rhythm of its sentences, and each run is listed with its remedy.
-	c.Assert(text, qt.Matches, `(?s).*AI-sounding index: (\d+) of 100 \(high; marks 23, rhythm (\d+)\) in guide\.md: `+
+	c.Assert(text, qt.Matches, `(?s).*AI-sounding index: (\d+) of 100 \(high; marks 23, rhythm (\d+), wording \d+\) in guide\.md: `+
 		`1 run of plain sentences, 1 run of sentences that open with their subject\.\n.*`)
 	c.Assert(text, qt.Contains, "\n  guide.md:3:1: 16 plain sentences in a row; say it as you would to a colleague: join two of them, "+
 		"use a contraction, put an aside in parentheses, or start one with And or But\n"+
 		"  guide.md:3:1: 16 sentences in a row open with their subject; open one of them with its condition, its time, or its reason\n"+
 		"A run of sentences has no replacement that a command can make. Rewrite one or two of its sentences, and keep what they say.\n"+
 		"Do not add an em dash anywhere: an em dash is one of the marks that this report counts.\n"+
-		"The index is the higher of two readings")
+		"The wording reading looks at the whole page and names no place. Read the page aloud and rewrite "+
+		"what you would not say to a colleague.\n"+
+		"The index is the highest of three readings")
 	c.Assert(text, qt.Not(qt.Contains), "unswell fix --write")
 
 	// A page that is high by its marks has two plain sentences in a row too. Its rhythm is low, so the run is not
@@ -136,13 +139,16 @@ func TestTextReportListsTheRunsOfSentences(t *testing.T) {
 		"A run of sentences has no replacement that a command can make.")
 }
 
-// variedProse is ordinary documentation without any mark that the index
-// counts: its sentences differ in length and in how they start.
-var variedProse = "When a request arrives, the server checks the token before anything else, because an expired token is the most common " +
-	"reason for a rejection and the check costs almost nothing. Why first? Everything after it needs a read from the database. " +
-	"If the token is valid, the handler loads the account, compares its plan with the limits of the endpoint, and only then " +
-	"reads the body, which can be several megabytes for an upload. Small bodies stay in memory. A larger one goes to a " +
-	"temporary file (the handler removes it once the response is sent), so that a slow client cannot hold the memory of a " +
-	"worker for minutes. Does the order matter? It does: on a busy day about one request in fifty fails the first check, and " +
-	"none of those reach the database or the disk. After the body is read, the handler validates each field, writes the row " +
-	"inside one transaction, and answers with the identifier of the new record together with the time the server stored it. "
+// variedProse is from the FAQ of ripgrep by Andrew Gallant, as it stood before
+// 2021, which the author placed in the public domain (Unlicense).
+var variedProse = "If you installed ripgrep through a different means (like your system's package manager), then please reach out " +
+	"to the maintainer of that package to see whether it's possible to enable the PCRE2 feature. If you've given " +
+	"ripgrep a particularly large pattern (or a large number of smaller patterns), then it is possible that it will " +
+	"fail to compile because it hit a pre-set limit. Increasing the limit to 1GB does not necessarily mean that " +
+	"ripgrep will use that much memory. The limit just says that it's allowed to (approximately) use that much memory " +
+	"for constructing the regular expression. By default, ripgrep uses parallelism to execute its search because this " +
+	"makes the search much faster on most modern systems. This in turn means that ripgrep has a non-deterministic " +
+	"aspect to it, since the interleaving of threads during the execution of the program is itself non-deterministic. " +
+	"This has the effect of printing results in a somewhat arbitrary order, and this order can change from run to run " +
+	"of ripgrep. Most of the releases distributed by the ripgrep project here on GitHub will come bundled with PCRE2 " +
+	"enabled. "

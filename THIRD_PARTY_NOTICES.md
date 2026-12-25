@@ -68,6 +68,10 @@ parser and Python research environment are not runtime dependencies.
   its Punkt implementation as an NLTK port. This records upstream distribution
   terms; Unswell has not reconstructed the original model's training corpus.
 - Shallow chunks and rule dictionaries: hand-authored Unswell code, MIT.
+- Wording of the page index: `internal/wording/weights.bin` and its word list,
+  fitted by this project, MIT. The training pages came from public repositories,
+  from PyPI, and from language models; none of their text is distributed. See
+  [the record](research/reviews/2026-12-25-wording-network/README.md).
 
 The NER model is not imported. The alpha includes no revision-probability model,
 editorial training corpus, or downloadable runtime models.

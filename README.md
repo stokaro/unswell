@@ -61,6 +61,13 @@ posts written before November 2022 it separates such posts with an AUC of
 revised 179 such pages by the report, blind model judges found the page more
 like a model's than its revision on 153 of 178 decisive pages.
 
+A third reading hears the wording itself. A small network inside the binary, no
+language model and 135 KB of weights, reads the frequent words and the parts of
+speech of the page. Against a human blog post on the same facts it separates a
+model's post with an AUC of 0.94, where the other two readings gave 0.77. It names
+no place, and a page that a model only edited stays hard to hear; see the
+[record](research/reviews/2026-12-25-wording-network/README.md).
+
 `unswell review` gives a document to a model you name, which reads it in
 context and flags sentences to tighten. Unswell binds each flag to the exact
 place in the source and drops a flag that does not quote its sentence.

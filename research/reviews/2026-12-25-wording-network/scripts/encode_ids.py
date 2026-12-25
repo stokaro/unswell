@@ -9,6 +9,7 @@ OOV_BASE = 11        # 11 .. 11+N_TAGS-1: a word outside the list, by its tag.
 N_SPECIAL = OOV_BASE + N_TAGS
 TAG_BOUNDARY = N_TAGS  # tag channel id of a boundary token; N_TAGS+1 ids in all.
 CODE, NUM, PICT, UNSEEN = -1, -2, -3, -4
+DASH_TAG = False         # Set for the input of the product.
 
 
 def sequence(arrays, vocabulary, ranked_index=None, neutral=True, structure=True, drop_cells=False, max_tokens=4000):
@@ -50,7 +51,10 @@ def sequence(arrays, vocabulary, ranked_index=None, neutral=True, structure=True
             wid = N_SPECIAL + code
         else:
             wid = OOV_BASE + int(pos[i])
-        words.append(wid); tags.append(int(pos[i])); caps.append(int(cap[i])); owner.append(int(sent[i]))
+        # The network was fitted with the own tag of an em dash. The product and the
+        # measurement give it the tag of a comma, so that the dash cannot be told.
+        dash = neutral and m == 1 and code != CODE and DASH_TAG
+        words.append(wid); tags.append(7 if dash else int(pos[i])); caps.append(int(cap[i])); owner.append(int(sent[i]))
         if len(words) >= max_tokens:
             break
     return (np.asarray(words, np.int64), np.asarray(tags, np.int64), np.asarray(caps, np.int64), np.asarray(owner, np.int64))

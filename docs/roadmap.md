@@ -159,6 +159,11 @@ index of its prose, with the weights of Markdown pages, and lets `unswell fix`
 change it ([#631](https://github.com/stokaro/unswell/issues/631)). Open after
 it: a reference of MDX pages before and after a cleanup.
 
+[ADR 0068](adr/0068-wording-reading.md) adds a third reading of the page index, the
+wording, from a small network inside the binary. Open after it: pages that a model
+only edited, a reading that names the sentences it hears, and human pages from
+outside PyPI that no measurement has read.
+
 During alpha implementation, race detection, active fuzzing, and coverage are deferred.
 Their tests and commands remain available. #123 is on hold and may start only on
 an explicit maintainer request, after the other implementation tasks have a

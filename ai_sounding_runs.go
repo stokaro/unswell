@@ -15,7 +15,7 @@ import (
 // other signals count, and still reads as a model's: its sentences have the
 // same length and the same shape, one after the other. The run signals are a
 // second reading of the page, the rhythm of its sentences, and the index is
-// the higher of the two readings. ADR 0060 records what they were measured
+// the highest of its readings. ADR 0060 records what they were measured
 // against.
 type aiRunSignal struct {
 	name   string

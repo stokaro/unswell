@@ -34,7 +34,7 @@ func TestAISoundingIndexReadsTheRhythmOfSentences(t *testing.T) {
 	// The page has none of the marks, and its index comes from the second reading.
 	c.Assert(index.Readings.Marks, qt.Equals, 23)
 	c.Assert(index.Readings.Rhythm >= 70, qt.IsTrue, qt.Commentf("%d", index.Readings.Rhythm))
-	c.Assert(index.Index, qt.Equals, index.Readings.Rhythm)
+	c.Assert(index.Index, qt.Equals, max(index.Readings.Rhythm, *index.Readings.Wording))
 	c.Assert(index.Level, qt.Equals, unswell.AISoundingHigh)
 	c.Assert(counts(index), qt.DeepEquals, map[string]int{"em-dash": 0, "emoji-in-heading": 0, "emoji-at-list-item": 0,
 		"arrow": 0, "stock-word": 0, "bold-label-in-list": 0})
@@ -205,7 +205,7 @@ func TestAISoundingRhythmUsesTheWeightsOfItsRecord(t *testing.T) {
 		c.Assert(signals, qt.Equals, 2)
 		expected := int(math.Round(100 / (1 + math.Exp(-score))))
 		c.Assert(index.Readings.Rhythm, qt.Equals, expected, qt.Commentf(name))
-		c.Assert(index.Index, qt.Equals, expected, qt.Commentf(name))
+		c.Assert(index.Index, qt.Equals, max(index.Readings.Marks, expected, *index.Readings.Wording), qt.Commentf(name))
 		// The page sits in the middle of the scale, where a changed weight or constant moves the reading.
 		c.Assert(expected > 40 && expected < 90, qt.IsTrue, qt.Commentf("%s: %d", name, expected))
 	}
