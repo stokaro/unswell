@@ -61,6 +61,14 @@ func mapEmbeddedBlock(mapped document.MappedText, block *document.Block, selecte
 		block.Map[i] = document.Bounds(mapped.Spans(span.Start, span.End))
 	}
 	block.Span = document.Bounds(block.Map)
+	for i, hidden := range block.Hidden {
+		if err := coverEmbeddedSpan(selected, hidden.Span); err != nil {
+			return err
+		}
+		span := document.Bounds(mapped.Spans(hidden.Span.Start, hidden.Span.End))
+		block.Hidden[i].Span = span
+		block.Span.Start, block.Span.End = min(block.Span.Start, span.Start), max(block.Span.End, span.End)
+	}
 	return nil
 }
 

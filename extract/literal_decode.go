@@ -44,7 +44,7 @@ func literalRune(source, mode string) (string, int, error) {
 		return backslashEscape(source, mode)
 	}
 	r, size := utf8.DecodeRuneInString(source)
-	if r == '\r' || r == '\ufeff' {
+	if r == '\r' {
 		return " ", size, nil
 	}
 	return source[:size], size, nil

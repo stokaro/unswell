@@ -61,6 +61,7 @@ func compileValue(value string, spec phraseSpec) ([]string, error) {
 }
 
 func patternTokens(text string, sensitive bool) []string {
+	text = document.Readable(text)
 	if !sensitive {
 		text = document.Normalize(text)
 	}
@@ -187,7 +188,55 @@ func compileRegex(_ *compiler, node yaml.Node, _ int) (matcher, error) {
 	if nullableRegex(tree) {
 		return nil, fmt.Errorf("every regex alternative must consume text; zero-width matches are unsupported")
 	}
+	if r, found := unreadableRune(tree); found {
+		return nil, fmt.Errorf("regex needs U+%04X, which the text of a block never holds; it has %q in its place", r, document.Readable(string(r)))
+	}
 	return &regexMatcher{pattern: compiled}, nil
+}
+
+// unreadableRune finds a character that a regex requires and that no block
+// text holds, because a reader does not see it or reads it as another one.
+// Such an alternative could never match. An optional one does no harm.
+func unreadableRune(tree *syntax.Regexp) (rune, bool) {
+	unreadable := func(r rune) bool { return document.Readable(string(r)) != string(r) }
+	switch tree.Op {
+	case syntax.OpLiteral:
+		if at := slices.IndexFunc(tree.Rune, unreadable); at >= 0 {
+			return tree.Rune[at], true
+		}
+	case syntax.OpCharClass:
+		return unreadableClass(tree.Rune, unreadable)
+	case syntax.OpStar, syntax.OpQuest:
+		return 0, false
+	default:
+		for _, child := range tree.Sub {
+			if r, found := unreadableRune(child); found {
+				return r, true
+			}
+		}
+	}
+	return 0, false
+}
+
+// maxUnreadableClass bounds the characters of a class that are looked at. The
+// largest range of characters that no text holds has 4096 of them.
+const maxUnreadableClass = 4096
+
+// unreadableClass reports a character class with no character that a block
+// text can hold. The ranges come in pairs.
+func unreadableClass(ranges []rune, unreadable func(rune) bool) (rune, bool) {
+	seen := 0
+	for i := 0; i+1 < len(ranges); i += 2 {
+		for r := ranges[i]; r <= ranges[i+1]; r++ {
+			if seen++; seen > maxUnreadableClass || !unreadable(r) {
+				return 0, false
+			}
+		}
+	}
+	if seen == 0 {
+		return 0, false
+	}
+	return ranges[0], true
 }
 
 func nullableRegex(tree *syntax.Regexp) bool {

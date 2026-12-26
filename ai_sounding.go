@@ -169,7 +169,8 @@ var aiSignals = []aiSignal{
 		if !glyph.Pictograph(first) {
 			return nil
 		}
-		return []AIMark{{Span: document.Span{Start: block.Span.Start, End: block.Span.Start + size}}}
+		start := visibleStart(block)
+		return []AIMark{{Span: document.Span{Start: start, End: start + size}}}
 	}},
 	{"arrow", 0.81, `Write the step in words, such as "then" or "gives". In a menu path, write ">".`,
 		func(block document.Block, _ []byte) []AIMark {
@@ -194,8 +195,8 @@ var aiSignals = []aiSignal{
 // its first line.
 func boldLabelMarks(block document.Block, source []byte) []AIMark {
 	body := blockSource(block, source)
-	if block.Kind != "list-item" || body == nil || block.Span.Start < 2 ||
-		string(source[block.Span.Start-2:block.Span.Start]) != "**" {
+	start := visibleStart(block)
+	if block.Kind != "list-item" || body == nil || start < 2 || string(source[start-2:start]) != "**" {
 		return nil
 	}
 	line, _, _ := bytes.Cut(body, []byte("\n"))
@@ -203,7 +204,7 @@ func boldLabelMarks(block document.Block, source []byte) []AIMark {
 	if closing < 0 {
 		return nil
 	}
-	return []AIMark{{Span: document.Span{Start: block.Span.Start - 2, End: block.Span.Start + closing + 2}}}
+	return []AIMark{{Span: document.Span{Start: start - 2, End: start + closing + 2}}}
 }
 
 // literalMarks finds every occurrence of a literal in the text of a block.
@@ -238,13 +239,23 @@ const (
 	aiSoundingHighAt     = 70
 )
 
-// blockSource returns the source bytes of a block, or nil for a span outside
-// the source.
+// visibleStart returns the offset in the source of the first character of a
+// block that a reader sees.
+func visibleStart(block document.Block) int {
+	if len(block.Map) == 0 {
+		return block.Span.Start
+	}
+	return block.Map[0].Start
+}
+
+// blockSource returns the source bytes of a block from its first visible
+// character, or nil for a span outside the source.
 func blockSource(block document.Block, source []byte) []byte {
-	if block.Span.Start < 0 || block.Span.End > len(source) || block.Span.Start >= block.Span.End {
+	start := visibleStart(block)
+	if start < 0 || block.Span.End > len(source) || start >= block.Span.End {
 		return nil
 	}
-	return source[block.Span.Start:block.Span.End]
+	return source[start:block.Span.End]
 }
 
 // aiSounding computes the index of one Markdown or MDX page. An MDX page is

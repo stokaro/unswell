@@ -52,7 +52,7 @@ func aiMarkFix(signal string, mark AIMark, source []byte) *AIMarkFix {
 		return emojiFix(span, source)
 	case "arrow":
 		text := "->"
-		if string(source[span.Start:span.End]) == "⇒" {
+		if bytes.HasPrefix(source[span.Start:span.End], []byte("⇒")) {
 			text = "=>"
 		}
 		return &AIMarkFix{Span: span, Text: text}
@@ -84,7 +84,7 @@ func listLabel(before []byte) bool {
 	if opening == nil {
 		return false
 	}
-	label := before[opening[1]:]
+	label := []byte(document.Readable(string(before[opening[1]:])))
 	words := len(bytes.Fields(label))
 	return words >= 1 && words <= maxLabelWords && !bytes.ContainsAny(codeSpan.ReplaceAll(label, nil), ".!?,;:—")
 }

@@ -47,7 +47,7 @@ func next(src []byte, decode bool) (string, int) {
 		}
 	}
 	r, size := utf8.DecodeRune(src)
-	if r == '\r' || r == '\ufeff' {
+	if r == '\r' {
 		return " ", size
 	}
 	return string(src[:size]), size

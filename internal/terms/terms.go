@@ -50,7 +50,7 @@ func (m *Matcher) termWords(term string) ([]string, error) {
 		return nil, fmt.Errorf("term %q has no letters or numbers", term)
 	}
 	var words []string
-	for _, token := range tokenize.New().Tokenize(term) {
+	for _, token := range tokenize.New().Tokenize(document.Readable(term)) {
 		words = append(words, m.normal(token.Text))
 	}
 	if len(words) == 0 || len(words) > 32 {

@@ -2,10 +2,13 @@ package wording
 
 import (
 	"regexp"
+	"slices"
 	"strings"
 	"unicode"
+	"unicode/utf8"
 
 	"github.com/stokaro/unswell/document"
+	"github.com/stokaro/unswell/internal/glyph"
 )
 
 // Ids of the word channel. A word outside the list is read as its part of
@@ -61,8 +64,9 @@ func (n *Network) sequence(doc document.Document) []position {
 		if block.Excluded || block.Kind == "table-cell" {
 			continue
 		}
+		emoji := emojiEnds(block)
 		for _, sentence := range block.Sentences {
-			result = n.appendSentence(result, sentence)
+			result = n.appendSentence(result, sentence, emoji)
 			if len(result) >= maxPositions {
 				return result[:maxPositions]
 			}
@@ -71,13 +75,33 @@ func (n *Network) sequence(doc document.Document) []position {
 	return result
 }
 
+// emojiEnds returns the offsets in the text of a block at which a character
+// with a hidden emoji selector or joiner ends. The selector turns a character
+// such as an information sign or a digit in a keycap into an emoji.
+func emojiEnds(block document.Block) []int {
+	var ends []int
+	for _, hidden := range block.Hidden {
+		if hidden.At == 0 {
+			continue
+		}
+		before, _ := utf8.DecodeLastRuneInString(block.Text[:hidden.At])
+		after, _ := utf8.DecodeRuneInString(block.Text[hidden.At:])
+		if (hidden.Rune == 0xFE0F || hidden.Rune == 0x200D) && (glyph.Symbol(before) || after == combiningKeycap) {
+			ends = append(ends, hidden.At)
+		}
+	}
+	return ends
+}
+
+const combiningKeycap = 0x20E3
+
 // appendSentence adds a boundary and the tokens of one sentence. A sentence
 // of emoji alone adds nothing.
-func (n *Network) appendSentence(result []position, sentence document.Sentence) []position {
+func (n *Network) appendSentence(result []position, sentence document.Sentence, emoji []int) []position {
 	opened := false
 	for _, token := range sentence.Tokens {
 		item, ok := n.position(token)
-		if !ok {
+		if !ok || slices.ContainsFunc(emoji, func(end int) bool { return token.Start < end && end <= token.End }) {
 			continue
 		}
 		if !opened {

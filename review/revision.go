@@ -5,6 +5,8 @@ import (
 	"regexp"
 	"slices"
 	"strings"
+
+	"github.com/stokaro/unswell/document"
 )
 
 // RevisionProtocol names the prompts, the answer shapes, and the acceptance
@@ -622,14 +624,15 @@ func splitFences(source string) (blocks []string, rest string) {
 }
 
 // EmDashes counts the em dashes in the prose of the page and of the revision.
+// A dash that looks like one counts too: U+2015, U+2E3A, U+2E3B, and U+FE58.
 func (r *Revision) EmDashes() (page, revised int) {
 	return emDashes(r.page), emDashes(r.revised)
 }
 
-func emDashes(document *Document) int {
+func emDashes(prepared *Document) int {
 	total := 0
-	for _, item := range document.Items {
-		total += strings.Count(item.Text, "—")
+	for _, item := range prepared.Items {
+		total += strings.Count(document.Readable(item.Text), "—")
 	}
 	return total
 }

@@ -180,7 +180,8 @@ func mdxESMStart(source []byte, pos int) bool {
 
 // trimMDXTags leaves a visible block's first token at its start even when a
 // component wraps it. It also drops a classic heading ID at the block edge.
-// Interior tags and dynamic expressions stay boundaries.
+// Interior tags and dynamic expressions stay boundaries. A byte order mark
+// before the first component is an edge too.
 func trimMDXTags(source []byte, mapped document.MappedText) document.MappedText {
 	edge := func(pos int) bool {
 		char := mapped.Text[pos]
@@ -191,6 +192,9 @@ func trimMDXTags(source []byte, mapped document.MappedText) document.MappedText 
 		return char == ' ' || char == '\t' || char == '\r' || char == '\n'
 	}
 	start, end := 0, len(mapped.Text)
+	if strings.HasPrefix(mapped.Text, "\ufeff") {
+		start = len("\ufeff")
+	}
 	for start < end && edge(start) {
 		start++
 	}

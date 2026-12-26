@@ -74,6 +74,7 @@ func Locate(src []byte, offset int) (Position, error) {
 
 // MappedText maps each analysis byte back to its original rune or encoded entity.
 // A NUL in Text marks a protected boundary and cannot participate in a phrase.
+// The text of an extracted block is readable: see Readable for what it leaves out.
 type MappedText struct {
 	Text string `json:"text"`
 	Map  []Span `json:"-"`
@@ -116,6 +117,9 @@ type Block struct {
 	Context  []string     `json:"context,omitempty"`
 	List     *ListContext `json:"list,omitempty"`
 	MappedText
+	// Hidden lists the characters that a reader does not see, in source order.
+	// Text leaves them out; see MappedText.Readable.
+	Hidden    []Hidden   `json:"hidden,omitempty"`
 	Sentences []Sentence `json:"sentences"`
 	Words     int        `json:"words"`
 }
@@ -204,9 +208,11 @@ type Document struct {
 	Source     []byte      `json:"-"`
 }
 
-// Normalize folds case and typographic apostrophes without changing source data.
+// Normalize folds case and typographic apostrophes of a readable text without
+// changing source data. It reads a text as Readable does, so a phrase that is
+// written with another hyphen or with a hidden character matches the text of a block.
 func Normalize(text string) string {
-	return strings.ToLower(strings.NewReplacer("’", "'", "‘", "'").Replace(text))
+	return strings.ToLower(strings.NewReplacer("’", "'", "‘", "'").Replace(Readable(text)))
 }
 
 // IsWord recognizes prose tokens containing letters or digits.

@@ -7,6 +7,7 @@ import (
 	"strings"
 	"unicode"
 
+	"github.com/stokaro/unswell/document"
 	"github.com/stokaro/unswell/extract"
 	"github.com/stokaro/unswell/internal/pathglob"
 	"github.com/stokaro/unswell/rule"
@@ -182,6 +183,9 @@ func validatePhrases(phrases []string) error {
 	for _, phrase := range phrases {
 		if len(phrase) == 0 || len(phrase) > 1000 {
 			return fmt.Errorf("phrases must contain 1 to 1000 bytes")
+		}
+		if strings.TrimSpace(document.Readable(phrase)) == "" {
+			return fmt.Errorf("phrases must contain a character that a reader sees")
 		}
 	}
 	return nil

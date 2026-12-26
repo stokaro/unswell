@@ -141,6 +141,9 @@ func surfaceReadabilityRules() []rule.Rule {
 	return []rule.Rule{check{long, longParagraph}, check{grade, readabilityMetric}}
 }
 
+// emDashForms names the characters that the text of a block has as an em dash.
+const emDashForms = " U+2014 is an em dash, and so are U+2015, U+2E3A, U+2E3B, and U+FE58, which look like one."
+
 func surfaceFormatRules() []rule.Rule {
 	dash := surfacePattern("format.em-dash-density", "Em dashes exceed the selected local density; punctuation can be intentional.",
 		"readability", "paragraph", 0,
@@ -150,7 +153,8 @@ func surfaceFormatRules() []rule.Rule {
 	dash.TermExemptions = false
 	dash.Defaults.Parameters = rule.Parameters{MinWords: 40, Onset: 2, Saturation: 6, AllowedOccurrences: 1}
 	dash.Parameters = []string{"min_words", "onset", "saturation", "allowed_occurrences"}
-	dash.Description = "Counts U+2014 in selected prose per 100 prose words, with mapped source ranges including encoded Markdown entities."
+	dash.Description = "Counts em dashes in selected prose per 100 prose words, with mapped source ranges including encoded Markdown entities." +
+		emDashForms
 	list := surfacePattern("format.list-fragmentation", "Several short lists fragment this section; check whether the grouping helps readers.",
 		"readability", "section", 0,
 		rule.Example{Text: "The release offers these benefits.\n\n- Clear reports\n- Useful summaries\n\n" +
@@ -191,8 +195,8 @@ func surfaceFormatRules() []rule.Rule {
 	frequency.Defaults.Enabled = true
 	frequency.Defaults.Parameters = rule.Parameters{Onset: 3, AllowedOccurrences: 2}
 	frequency.Parameters = []string{"onset", "allowed_occurrences"}
-	frequency.Description = "Counts U+2014 in the paragraphs, headings, and list items of one document per 1,000 prose words " +
-		"and reports the document once when both the count and the rate pass their limits."
+	frequency.Description = "Counts em dashes in the paragraphs, headings, and list items of one document per 1,000 prose words " +
+		"and reports the document once when both the count and the rate pass their limits." + emDashForms
 	frequency.Limitations += " One em dash is ordinary punctuation; the rule reports a habit, not a mark." +
 		" Comments and strings in code are not counted."
 	return []rule.Rule{check{dash, emDashDensity}, check{list, listFragmentation}, check{emoji, decorativeEmoji},

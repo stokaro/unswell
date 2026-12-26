@@ -101,14 +101,18 @@ func plainBlock(doc *document.Document, start, end int, kind string) {
 	appendBlock(doc, builder.Build(), kind)
 }
 
+// appendBlock adds a block with the text that a reader sees. A block of
+// characters that show nothing is no prose. The span of a block covers the
+// hidden characters at its edges.
 func appendBlock(doc *document.Document, mapped document.MappedText, kind string) {
-	if strings.TrimSpace(strings.ReplaceAll(mapped.Text, "\x00", "")) == "" {
+	if strings.TrimSpace(strings.ReplaceAll(document.Readable(mapped.Text), "\x00", "")) == "" {
 		return
 	}
 	protectURLs(doc, &mapped)
+	readable, hidden := mapped.Readable()
 	doc.Blocks = append(doc.Blocks, document.Block{
 		ID: len(doc.Blocks), Kind: kind, Span: document.Bounds(mapped.Spans(0, len(mapped.Text))),
-		MappedText: mapped, Sentences: []document.Sentence{},
+		MappedText: readable, Hidden: hidden, Sentences: []document.Sentence{},
 	})
 }
 
