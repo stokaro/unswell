@@ -271,6 +271,35 @@ func TestLookalikeDashesAndHyphensCountAsWhatTheyLookLike(t *testing.T) {
 	}
 }
 
+func TestAStockWordIsCountedBehindACharacterReference(t *testing.T) {
+	c := qt.New(t)
+	for _, words := range []string{"a seamless and robust store", "a seam&#8203;less and rob&shy;ust store"} {
+		index := aiSounding(c, t, "page.md", document.Markdown, plainProse+"It has "+words+".\n")
+		c.Assert(counts(index)["stock-word"], qt.Equals, 2, qt.Commentf("%s", words))
+	}
+}
+
+func TestAByteOrderMarkAtTheStartChangesNothing(t *testing.T) {
+	for _, tc := range []struct {
+		name, text string
+		format     document.Format
+	}{
+		{"guide.md", noteProse, document.Markdown},
+		{"notes.txt", noteProse, document.Plain},
+		{"app.py", "# " + noteProse, document.Python},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			c := qt.New(t)
+			plain := analyzed(c, t, "", tc.name, tc.format, tc.text)
+			marked := analyzed(c, t, "", tc.name, tc.format, "\ufeff"+tc.text)
+			c.Assert(rulesOf(plain, ""), qt.DeepEquals, []string{"filler.announced-importance"})
+			c.Assert(rulesOf(marked, ""), qt.DeepEquals, rulesOf(plain, ""))
+			c.Assert(marked.Findings[0].Primary.Span.Start, qt.Equals, plain.Findings[0].Primary.Span.Start+len("\ufeff"))
+			c.Assert(marked.Documents[0].ProseWords, qt.Equals, plain.Documents[0].ProseWords)
+		})
+	}
+}
+
 func TestMarksAreFoundBesideAHiddenCharacter(t *testing.T) {
 	c := qt.New(t)
 	for _, item := range []string{"**Fast start:** it opens the socket", "**\ufe0f Fast start:** it opens the socket",
