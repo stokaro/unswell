@@ -64,6 +64,13 @@ func TestLexicalMatchers(t *testing.T) {
 		{"regex", "type: regex\npattern: '\\bseamless(?:ly)?\\b'", "The client works seamlessly.", 1},
 		{"duplicate values", "type: phrase\nvalues: [seamless, seamless]", "The seamless client retries.", 1},
 		{"sentence boundary", "type: phrase\nvalues: [client retries]", "The client. Retries may fail.", 0},
+		{"hidden character", "type: phrase\nvalues: [seamless client]", "The seam\u200bless cli\u00adent retries.", 1},
+		{"hyphen in the text", "type: phrase\nvalues: [state-of-the-art]", "A state\u2011of\u2011the\u2010art client retries.", 1},
+		{"hyphen in the value", "type: phrase\ncase_sensitive: true\nvalues: [\"state\\u2011of\\u2011the\\u2011art\"]",
+			"A state-of-the-art client retries.", 1},
+		{"regex over a hidden character", "type: regex\npattern: 'seamless'", "The seam\u200bless client retries.", 1},
+		{"regex with an optional hidden character", "type: regex\npattern: 'seam\\x{200B}?less'", "The seam\u200bless client retries.", 1},
+		{"regex with a class of dashes", "type: regex\npattern: '[\\x{2015}—]'", "The client waits \u2015 then retries.", 1},
 	}
 	for _, test := range cases {
 		t.Run(test.name, func(t *testing.T) {
@@ -174,6 +181,25 @@ func TestConditionsCountersAndExceptions(t *testing.T) {
 			result := check(t, definition(test.match, test.extra), test.text, document.Plain)
 			qt.New(t).Assert(result.Findings, qt.HasLen, test.want)
 		})
+	}
+}
+
+func TestARegexCannotNeedACharacterThatNoTextHolds(t *testing.T) {
+	t.Parallel()
+	for pattern, message := range map[string]string{
+		`seam\x{200B}less`:        `.*regex needs U\+200B, which the text of a block never holds; it has "" in its place`,
+		`state\x{2011}of`:         `.*regex needs U\+2011, .*; it has "-" in its place`,
+		`\x{2015}`:                `.*regex needs U\+2015, .*; it has "—" in its place`,
+		`(?:client|cli\x{AD}ent)`: `.*regex needs U\+00AD, .*`,
+		`[\x{200B}-\x{200D}]+`:    `.*regex needs U\+200B, .*`,
+		`[\x{E0000}-\x{E0FFF}]`:   `.*regex needs U\+E0000, .*`,
+	} {
+		_, err := ruleset.Load(definition("type: regex\npattern: '"+pattern+"'", ""))
+		qt.New(t).Assert(err, qt.ErrorMatches, message, qt.Commentf("%s", pattern))
+	}
+	for _, pattern := range []string{`[^a-z]`, `[\x{200B}-\x{2014}]`, `\p{Greek}+`, `client\x{200B}*s`, `(?s).`} {
+		_, err := ruleset.Load(definition("type: regex\npattern: '"+pattern+"'", ""))
+		qt.New(t).Assert(err, qt.IsNil, qt.Commentf("%s", pattern))
 	}
 }
 

@@ -192,20 +192,28 @@ var aiSignals = []aiSignal{
 // boldLabelMarks finds the bold label that opens a list item. The block of a
 // list item starts after its marker and after the opening marks of a bold
 // label, so the label shows as two asterisks before the block and two more on
-// its first line.
+// its first line. A hidden character can stand on either side of the first two.
 func boldLabelMarks(block document.Block, source []byte) []AIMark {
-	body := blockSource(block, source)
-	start := visibleStart(block)
-	if block.Kind != "list-item" || body == nil || start < 2 || string(source[start-2:start]) != "**" {
+	if block.Kind != "list-item" || blockSource(block, source) == nil {
 		return nil
 	}
-	line, _, _ := bytes.Cut(body, []byte("\n"))
+	start := block.Span.Start
+	if !opensBold(source, start) {
+		start = visibleStart(block)
+	}
+	if !opensBold(source, start) {
+		return nil
+	}
+	line, _, _ := bytes.Cut(source[start:block.Span.End], []byte("\n"))
 	closing := bytes.Index(line, []byte("**"))
 	if closing < 0 {
 		return nil
 	}
 	return []AIMark{{Span: document.Span{Start: start - 2, End: start + closing + 2}}}
 }
+
+// opensBold reports two asterisks right before an offset of the source.
+func opensBold(source []byte, at int) bool { return at >= 2 && string(source[at-2:at]) == "**" }
 
 // literalMarks finds every occurrence of a literal in the text of a block.
 func literalMarks(block document.Block, literal string) []AIMark {

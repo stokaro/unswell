@@ -153,8 +153,8 @@ func surfaceFormatRules() []rule.Rule {
 	dash.TermExemptions = false
 	dash.Defaults.Parameters = rule.Parameters{MinWords: 40, Onset: 2, Saturation: 6, AllowedOccurrences: 1}
 	dash.Parameters = []string{"min_words", "onset", "saturation", "allowed_occurrences"}
-	dash.Description = "Counts em dashes in selected prose per 100 prose words, with mapped source ranges including encoded Markdown entities." +
-		emDashForms
+	dash.Description = "Counts em dashes in selected prose per 100 prose words, " +
+		"with mapped source ranges including encoded Markdown entities." + emDashForms
 	list := surfacePattern("format.list-fragmentation", "Several short lists fragment this section; check whether the grouping helps readers.",
 		"readability", "section", 0,
 		rule.Example{Text: "The release offers these benefits.\n\n- Clear reports\n- Useful summaries\n\n" +

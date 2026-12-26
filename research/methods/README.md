@@ -173,9 +173,16 @@ revisions 1 to 12 classified and measured is unchanged, and the two rules
 establish no authorship association.
 
 Revision 14, [`rule-classes-v1-r14.json`](rule-classes-v1-r14.json), covers the
-current 62-rule catalog. Paragraphs that end on a denial and a page that never
+62-rule catalog. Paragraphs that end on a denial and a page that never
 leaves one formal register are general style signals. Both were measured on
 posts of a product blog, on texts that two models wrote, and on pages that
-people wrote ([record](../reviews/2026-11-17-page-habits/README.md)). Current
-command tests use revision 14. The revisions before it stay as they are, and
-neither rule says who wrote a page.
+people wrote ([record](../reviews/2026-11-17-page-habits/README.md)). The
+revisions before it stay as they are, and neither rule says who wrote a page.
+
+Revision 15, [`rule-classes-v1-r15.json`](rule-classes-v1-r15.json), covers the
+current 63-rule catalog. A character that a reader cannot see, or cannot tell
+from a Latin letter, is a general style signal: it comes with pasted text,
+whoever wrote it. Pages that people wrote and pages before and after a cleanup
+commit were counted
+([record](../reviews/2026-12-26-hidden-characters/README.md)). Current command
+tests use revision 15, and the earlier revisions stay as they are.

@@ -35,6 +35,20 @@ func TestExactTokensCaseAndProtectedBoundaries(t *testing.T) {
 	c.Assert(doc.Blocks[0].Sentences[0].Tokens[0].Text, qt.Equals, "Control")
 }
 
+func TestATermReadsAsTheTextOfABlock(t *testing.T) {
+	c := qt.New(t)
+	doc := document.Document{Blocks: []document.Block{{Sentences: []document.Sentence{{Tokens: []document.Token{{Text: "Control-plane"}}}}}}}
+	matcher, err := terms.Compile([]string{"Con\u200btrol\u2011plane"}, true)
+	c.Assert(err, qt.IsNil)
+	found, err := matcher.Find(t.Context(), &doc, 100)
+	c.Assert(err, qt.IsNil)
+	c.Assert(found, qt.HasLen, 1)
+	_, err = terms.Compile([]string{"control-plane", "control\u2010plane"}, false)
+	c.Assert(err, qt.ErrorMatches, "duplicate vocabulary term .*")
+	_, err = terms.Compile([]string{"\u200b"}, false)
+	c.Assert(err, qt.IsNotNil)
+}
+
 func TestTermValidationAndBoundedWork(t *testing.T) {
 	c := qt.New(t)
 	for _, values := range [][]string{

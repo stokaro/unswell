@@ -1,15 +1,15 @@
 {
   "schema": "unswell-docs-rules-catalog-v2",
-  "rule_count": 62,
+  "rule_count": 63,
   "profiles": {
     "technical": {
-      "rules": 29,
+      "rules": 30,
       "forbid": 3,
       "paragraph_fail_at": 65,
       "sentence_fail_at": 80
     },
     "strict": {
-      "rules": 36,
+      "rules": 37,
       "forbid": 7,
       "paragraph_fail_at": 50,
       "sentence_fail_at": 65
@@ -447,7 +447,7 @@
           "weight": 0,
           "cap": 0,
           "summary": "Em dashes exceed the selected local density; punctuation can be intentional.",
-          "description": "Counts U+2014 in selected prose per 100 prose words, with mapped source ranges including encoded Markdown entities.",
+          "description": "Counts em dashes in selected prose per 100 prose words, with mapped source ranges including encoded Markdown entities. U+2014 is an em dash, and so are U+2015, U+2E3A, U+2E3B, and U+FE58, which look like one.",
           "limitations": "Alpha defaults are editorial policy proposals; corpus precision has not been established. This surface measurement does not establish a grammatical error, a need for revision, or authorship.",
           "opt_in_reason": "Surface measurement. It is the one measure elevated in generated prose, 0.070 per thousand words against 0.001 in human prose, so the strict profile turns it on. Elsewhere it stays opt-in: it reports density, not an error."
         },
@@ -468,8 +468,31 @@
           "weight": 0,
           "cap": 0,
           "summary": "This document leans on em dashes; replace most of them with commas, periods, or parentheses.",
-          "description": "Counts U+2014 in the paragraphs, headings, and list items of one document per 1,000 prose words and reports the document once when both the count and the rate pass their limits.",
+          "description": "Counts em dashes in the paragraphs, headings, and list items of one document per 1,000 prose words and reports the document once when both the count and the rate pass their limits. U+2014 is an em dash, and so are U+2015, U+2E3A, U+2E3B, and U+FE58, which look like one.",
           "limitations": "Alpha defaults are editorial policy proposals; corpus precision has not been established. This surface measurement does not establish a grammatical error, a need for revision, or authorship. One em dash is ordinary punctuation; the rule reports a habit, not a mark. Comments and strings in code are not counted."
+        },
+        {
+          "id": "format.hidden-character",
+          "version": "1",
+          "status": "experimental",
+          "group": "readability",
+          "scope": "sentence",
+          "contexts": [
+            "comment",
+            "heading",
+            "list-item",
+            "paragraph",
+            "string",
+            "table-cell"
+          ],
+          "enabled": true,
+          "severity": "warning",
+          "gate": "none",
+          "weight": 0,
+          "cap": 0,
+          "summary": "Retype a word that holds a character the reader cannot see or cannot tell from a Latin letter.",
+          "description": "Reports a word with a character that shows nothing on the page, such as a zero-width space, a soft hyphen, a direction mark, a variation selector, or a tag character, and a word of Latin letters with a Cyrillic or Greek letter that looks like a Latin one or with fullwidth Latin letters. The message names the code point, its Unicode name, and the word.",
+          "limitations": "A character that belongs to the text is not reported: a variation selector or a joiner after an emoji, the tags of a flag, a variation selector after a Han or Mongolian character, a zero-width joiner or non-joiner between two letters of a script that uses them, a direction mark in a block with right-to-left letters, and a byte order mark at the start of a file. No-break spaces and other Unicode spaces are ordinary typography. A word written wholly in Cyrillic or Greek letters, a look-alike letter of another script, and a small Greek letter other than omicron are not reported. Code and URLs are not read. A hidden character in a string literal can be deliberate; suppress or except it there. The rule says nothing about how the character got into the text or who wrote it."
         },
         {
           "id": "format.list-fragmentation",

@@ -11,6 +11,25 @@ three readings, so a page can get a higher index than before. The JSON report ha
 `readings.wording`. The reading names no place in the page, and `unswell fix`
 cannot lower it. [ADR 0068](docs/adr/0068-wording-reading.md) has the decision.
 
+A character that a reader cannot see no longer hides a word
+([#675](https://github.com/stokaro/unswell/issues/675),
+[ADR 0069](docs/adr/0069-text-as-a-reader-sees-it.md)). A zero-width space inside
+`important` made `unswell check` pass a sentence that it fails without it. The rules,
+the gate, and the AI-sounding index now read the text without the characters that
+show nothing. U+2010 and U+2011 read as a hyphen there, and four dashes that look like
+an em dash count as one, in `unswell compare` too. Findings cover the hidden
+character in the source.
+
+The new rule `format.hidden-character` names such a character with its code point and
+the word it hides in. It also names a Cyrillic, Greek, or fullwidth letter in a word of
+Latin letters ([documentation](docs/hidden-characters.md)). It ships on as a warning,
+with no gate and no weight. An emoji with its selector, a Persian word with a
+non-joiner, a direction mark beside right-to-left letters, and a byte order mark at
+the start of a file are left alone.
+
+A custom rule whose regex needs one of these characters is refused, since no text
+holds it. A policy phrase made only of such characters is refused too.
+
 ## 0.1.0-alpha.25
 
 The checker is the same as in alpha.24. This release moves the pages of the

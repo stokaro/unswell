@@ -414,6 +414,10 @@ func TestEmDashesAreCountedInProseOnly(t *testing.T) {
 	page, after := revisionOf(c, t, revised).EmDashes()
 	c.Assert(page, qt.Equals, 0)
 	c.Assert(after, qt.Equals, 1)
+	for _, dash := range []string{"\u2015", "\u2e3a", "\u2e3b", "\ufe58"} {
+		_, after = revisionOf(c, t, strings.Replace(revised, "failure—the", "failure"+dash+"the", 1)).EmDashes()
+		c.Assert(after, qt.Equals, 1, qt.Commentf("%q", dash))
+	}
 }
 
 func kept(count int) []review.Fact {

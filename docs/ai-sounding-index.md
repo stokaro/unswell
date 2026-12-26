@@ -21,7 +21,7 @@ The first reading, the marks:
 
 | Signal | A mark is |
 | --- | --- |
-| `em-dash` | an em dash in prose |
+| `em-dash` | an em dash in prose, or one of the four dashes that look like it: U+2015, U+2E3A, U+2E3B, U+FE58 |
 | `emoji-in-heading` | an emoji in a heading |
 | `emoji-at-list-item` | a list item that starts with an emoji |
 | `arrow` | the arrow `→` or `⇒` in prose |
@@ -41,6 +41,12 @@ one number. Emoji and code are neutral to it, an em dash reads as a comma, and t
 cells are left out. It is no language model, and it runs offline in the engine.
 [ADR 0068](adr/0068-wording-reading.md) describes it. A custom language provider
 without part-of-speech tags has no such reading.
+
+A character that a reader does not see changes none of the readings: a stock word
+with a zero-width space in it is still a stock word
+([what the text of a block leaves out](inputs.md#what-the-text-of-a-block-leaves-out)).
+The index has no signal for such a character, because nobody has measured whether
+people take it out when they clean a page.
 
 Code, URLs, front matter, and quoted blocks are outside the count. A run is
 counted over the sentences of running paragraphs in the order of the page. A

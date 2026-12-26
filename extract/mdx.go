@@ -191,10 +191,7 @@ func trimMDXTags(source []byte, mapped document.MappedText) document.MappedText 
 		}
 		return char == ' ' || char == '\t' || char == '\r' || char == '\n'
 	}
-	start, end := 0, len(mapped.Text)
-	if strings.HasPrefix(mapped.Text, "\ufeff") {
-		start = len("\ufeff")
-	}
+	start, end := len(mapped.Text)-len(strings.TrimPrefix(mapped.Text, "\ufeff")), len(mapped.Text)
 	for start < end && edge(start) {
 		start++
 	}

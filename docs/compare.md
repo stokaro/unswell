@@ -118,7 +118,8 @@ out.
 prose, every code block and inline code, and every link has to occur in the
 revision. A number that the revision writes as a word counts as lost.
 
-**Em dashes.** The revision may not have more em dashes in its prose than the
+**Em dashes.** U+2015, U+2E3A, U+2E3B, and U+FE58 look like an em dash and count
+as one. The revision may not have more em dashes in its prose than the
 page. A model that rewrites a sentence often adds one, and the index counts
 it.
 

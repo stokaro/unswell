@@ -164,6 +164,12 @@ wording, from a small network inside the binary. Open after it: pages that a mod
 only edited, a reading that names the sentences it hears, and human pages from
 outside PyPI that no measurement has read.
 
+[ADR 0069](adr/0069-text-as-a-reader-sees-it.md) makes the rules read a page as a
+reader sees it, and `format.hidden-character` names a character that hides in a word
+([#675](https://github.com/stokaro/unswell/issues/675)). Open after it: arrows other
+than the two that the index counts, a spaced en dash in place of an em dash, and
+look-alike letters outside Cyrillic, Greek, and the fullwidth forms.
+
 During alpha implementation, race detection, active fuzzing, and coverage are deferred.
 Their tests and commands remain available. #123 is on hold and may start only on
 an explicit maintainer request, after the other implementation tasks have a

@@ -243,6 +243,15 @@ The additive field is omitted by default. Old reports remain readable; strict
 older readers need an update when collection is explicitly requested. See
 [ADR 0017](adr/0017-feature-collection.md) for compatibility and remaining scope.
 
+`document.Readable` returns a text as a reader sees it, `MappedText.Readable` does the
+same with the source map, and `document.DefaultIgnorable` reports a character that
+shows nothing. The text of an extracted `document.Block` is readable, and
+`Block.Hidden` lists the characters it leaves out as `document.Hidden` values, each
+with its rune, its offset in the text, and its source span. `document.Normalize` reads
+its input in the same way. A caller that compared `Block.Text` with the bytes of the
+source, or that looked for U+2010, U+2011, or U+2015 in it, has to read the source or
+`Block.Hidden` now. See [ADR 0069](adr/0069-text-as-a-reader-sees-it.md).
+
 `document.Block.Excluded` marks an extracted block that the engine excluded from
 NLP and rules while retaining its identity, text, and mapping. `feature.Measure`
 returns unavailable values for a marked prose block; `nlp.PrepareUnits` returns

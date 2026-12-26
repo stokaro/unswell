@@ -25,6 +25,9 @@ func TestYAMLScalarStyles(t *testing.T) {
 		{"CRLF", "message: >-\r\n  It is important\r\n  to note that.\r\n", "It is important to note that."},
 		{"Unicode key", "café: Read the manual.\n", "Read the manual."},
 		{"BOM", "\ufeffmessage: Read the manual.\n", "Read the manual."},
+		{"hidden character", "message: Read the man\u200bual.\n", "Read the manual."},
+		{"escaped hidden character", "message: \"Read the man\\u200bual.\"\n", "Read the manual."},
+		{"byte order mark in a value", "message: \"Read the man\ufeffual.\"\n", "Read the manual."},
 		{"tagged", "message: !!str 123\n", "123"},
 		{"hash inside string", "message: \"Read #the manual.\"\n", "Read #the manual."},
 	}

@@ -107,28 +107,30 @@ func strangeWords(m *editorialMatcher, block document.Block) ([]strangeWord, err
 // belong to its text.
 func misplacedCharacters(block document.Block) []document.Hidden {
 	var result []document.Hidden
-	rightToLeft := len(block.Hidden) > 0 && strings.ContainsFunc(block.Text, rightToLeftLetter)
-	for start := 0; start < len(block.Hidden); {
-		end := start + 1
-		for end < len(block.Hidden) && block.Hidden[end].At == block.Hidden[start].At {
-			end++
-		}
-		run := block.Hidden[start:end]
-		start = end
-		if run[0].Rune == '\uFEFF' && run[0].Span.Start == 0 {
+	for rest := block.Hidden; len(rest) > 0; {
+		run := hiddenRun(rest)
+		rest = rest[len(run):]
+		if run[0].Rune == byteOrderMark && run[0].Span.Start == 0 {
 			run = run[1:]
 		}
-		if len(run) == 0 {
-			continue
-		}
-		before, after := neighbors(block.Text, run[0].At)
-		for _, hidden := range run[belongingPrefix(run, before, after):] {
-			if !rightToLeft || !directionMark(hidden.Rune) {
-				result = append(result, hidden)
-			}
+		if len(run) > 0 {
+			before, after := neighbors(block.Text, run[0].At)
+			result = append(result, run[belongingPrefix(run, before, after):]...)
 		}
 	}
+	if len(result) > 0 && strings.ContainsFunc(block.Text, rightToLeftLetter) {
+		return slices.DeleteFunc(result, func(hidden document.Hidden) bool { return directionMark(hidden.Rune) })
+	}
 	return result
+}
+
+// hiddenRun returns the characters at the start of a list that stand at the
+// same place in the text.
+func hiddenRun(hidden []document.Hidden) []document.Hidden {
+	if end := slices.IndexFunc(hidden, func(other document.Hidden) bool { return other.At != hidden[0].At }); end > 0 {
+		return hidden[:end]
+	}
+	return hidden
 }
 
 // neighbors returns the visible characters on both sides of an offset, or zero
@@ -148,35 +150,41 @@ func neighbors(text string, at int) (before, after rune) {
 // emoji, the tags of a flag, the variation selector of a keycap or of a
 // character with variants, and one joiner between two letters that it joins.
 func belongingPrefix(run []document.Hidden, before, after rune) int {
-	at := 0
-	next := func(match func(rune) bool) bool {
-		if at < len(run) && match(run[at].Rune) {
-			at++
-			return true
-		}
-		return false
-	}
 	switch {
 	case before == blackFlag:
 		return flagTags(run)
 	case glyph.Symbol(before):
-		next(func(r rune) bool { return r >= 0xFE00 && r <= 0xFE0F })
-		next(func(r rune) bool { return r == zeroWidthJoiner })
+		return prefix(run, emojiSelector) + prefix(run[prefix(run, emojiSelector):], isRune(zeroWidthJoiner))
 	case after == combiningKeycap:
-		next(func(r rune) bool { return r == 0xFE0F })
-	case unicode.Is(unicode.Han, before), unicode.Is(unicode.Mongolian, before):
-		next(func(r rune) bool { return unicode.Is(unicode.Variation_Selector, r) })
+		return prefix(run, isRune(emojiPresentation))
+	case unicode.In(before, unicode.Han, unicode.Mongolian) && prefix(run, variationSelector) == 1:
+		return 1
+	case joiningLetter(before) && joiningLetter(after):
+		return prefix(run, func(r rune) bool { return r == zeroWidthJoiner || r == zeroWidthNonJoiner })
 	}
-	if at == 0 && joiningLetter(before) && joiningLetter(after) {
-		next(func(r rune) bool { return r == zeroWidthJoiner || r == zeroWidthNonJoiner })
-	}
-	return at
+	return 0
 }
+
+// prefix returns 1 when the first character of a run matches, and 0 otherwise.
+func prefix(run []document.Hidden, match func(rune) bool) int {
+	if len(run) > 0 && match(run[0].Rune) {
+		return 1
+	}
+	return 0
+}
+
+func isRune(wanted rune) func(rune) bool { return func(r rune) bool { return r == wanted } }
+
+func emojiSelector(r rune) bool { return r >= 0xFE00 && r <= 0xFE0F }
+
+func variationSelector(r rune) bool { return unicode.Is(unicode.Variation_Selector, r) }
 
 const (
 	zeroWidthNonJoiner = 0x200C
 	zeroWidthJoiner    = 0x200D
 	combiningKeycap    = 0x20E3
+	emojiPresentation  = 0xFE0F
+	byteOrderMark      = 0xFEFF
 	blackFlag          = 0x1F3F4
 	cancelTag          = 0xE007F
 )
@@ -188,7 +196,7 @@ func flagTags(run []document.Hidden) int {
 		switch {
 		case hidden.Rune == cancelTag && i > 0:
 			return i + 1
-		case i == 0 && (hidden.Rune == zeroWidthJoiner || hidden.Rune == 0xFE0F):
+		case i == 0 && (hidden.Rune == zeroWidthJoiner || hidden.Rune == emojiPresentation):
 			return 1
 		case hidden.Rune < 0xE0020 || hidden.Rune > 0xE007E:
 			return 0
@@ -266,32 +274,26 @@ func letterRuns(text string) func(func(int, int) bool) {
 // or else of the next word, or else of the one before. In a text of symbols
 // alone it falls back to any characters that show.
 func nearestWord(text string, at int) (int, int) {
-	for _, belongs := range []func(rune) bool{wordRune, func(r rune) bool { return r != 0 && !unicode.IsSpace(r) }} {
-		other := func(r rune) bool { return !belongs(r) }
-		start := strings.LastIndexFunc(text[:at], other)
-		if start < 0 {
-			start = 0
-		} else {
-			_, size := utf8.DecodeRuneInString(text[start:])
-			start += size
-		}
-		end := strings.IndexFunc(text[at:], other)
-		if end < 0 {
-			end = len(text)
-		} else {
-			end += at
-		}
-		if start < end {
+	visible := func(r rune) bool { return r != 0 && !unicode.IsSpace(r) }
+	for _, belongs := range []func(rune) bool{wordRune, visible} {
+		if start, end := around(text, at, belongs); start < end {
 			return start, end
 		}
 		if next := strings.IndexFunc(text[at:], belongs); next >= 0 {
-			return nearestWord(text, at+next)
+			return around(text, at+next, belongs)
 		}
 		if last := strings.LastIndexFunc(text[:at], belongs); last >= 0 {
-			return nearestWord(text, last)
+			return around(text, last, belongs)
 		}
 	}
 	return at, at
+}
+
+// around returns the range of the characters of one kind that holds or touches
+// an offset. It is empty when none does.
+func around(text string, at int, belongs func(rune) bool) (int, int) {
+	start := len(strings.TrimRightFunc(text[:at], belongs))
+	return start, len(text) - len(strings.TrimLeftFunc(text[at:], belongs))
 }
 
 func wordRune(r rune) bool {

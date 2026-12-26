@@ -189,7 +189,8 @@ func compileRegex(_ *compiler, node yaml.Node, _ int) (matcher, error) {
 		return nil, fmt.Errorf("every regex alternative must consume text; zero-width matches are unsupported")
 	}
 	if r, found := unreadableRune(tree); found {
-		return nil, fmt.Errorf("regex needs U+%04X, which the text of a block never holds; it has %q in its place", r, document.Readable(string(r)))
+		return nil, fmt.Errorf("regex needs U+%04X, which the text of a block never holds; it has %q in its place",
+			r, document.Readable(string(r)))
 	}
 	return &regexMatcher{pattern: compiled}, nil
 }
@@ -199,20 +200,18 @@ func compileRegex(_ *compiler, node yaml.Node, _ int) (matcher, error) {
 // Such an alternative could never match. An optional one does no harm.
 func unreadableRune(tree *syntax.Regexp) (rune, bool) {
 	unreadable := func(r rune) bool { return document.Readable(string(r)) != string(r) }
-	switch tree.Op {
-	case syntax.OpLiteral:
-		if at := slices.IndexFunc(tree.Rune, unreadable); at >= 0 {
-			return tree.Rune[at], true
-		}
-	case syntax.OpCharClass:
-		return unreadableClass(tree.Rune, unreadable)
-	case syntax.OpStar, syntax.OpQuest:
+	if tree.Op == syntax.OpStar || tree.Op == syntax.OpQuest {
 		return 0, false
-	default:
-		for _, child := range tree.Sub {
-			if r, found := unreadableRune(child); found {
-				return r, true
-			}
+	}
+	if tree.Op == syntax.OpCharClass {
+		return unreadableClass(tree.Rune, unreadable)
+	}
+	if at := slices.IndexFunc(tree.Rune, unreadable); tree.Op == syntax.OpLiteral && at >= 0 {
+		return tree.Rune[at], true
+	}
+	for _, child := range tree.Sub {
+		if r, found := unreadableRune(child); found {
+			return r, true
 		}
 	}
 	return 0, false

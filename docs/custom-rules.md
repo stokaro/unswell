@@ -95,7 +95,11 @@ markup or reinterpret raw strings. Decoded strings retain original byte ranges.
 
 Phrase patterns use the same Prose tokenizer and `document.Normalize` function as
 the default English provider, so contractions and typographic apostrophes retain
-token boundaries. `case_sensitive: true` compares literal token text. Because
+token boundaries. A pattern and the text it is compared with have no hidden
+characters and one kind of hyphen; see
+[what the text of a block leaves out](inputs.md#what-the-text-of-a-block-leaves-out).
+A regex that needs a character which no text holds, such as `\x{200B}`, is refused
+when the ruleset is loaded. `case_sensitive: true` compares literal token text. Because
 capability names alone cannot establish compatibility, custom NLP providers must
 supply compatible tokens and normalized text when using these lexical matchers.
 

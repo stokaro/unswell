@@ -169,6 +169,42 @@ Choose checked contexts globally or per format with the
 [extraction policy](extraction-policy.md): omitted settings check every supported
 prose context, and language overrides replace that set.
 
+## What the text of a block leaves out
+
+The rules, the word counts, and the [AI-sounding index](ai-sounding-index.md) read
+the text of a block as a reader sees it on the page. This holds for every format.
+
+A character that shows nothing takes no part in the text. Those are the code
+points with the Unicode property `Default_Ignorable_Code_Point`: the soft hyphen,
+the zero-width characters, the word joiner, U+FEFF, the direction marks and
+controls, the variation selectors, and the tag characters. So `important` with a
+zero-width space in it is the word `important`, for a phrase list and for a gate.
+A character reference such as `&#8203;` or `&shy;` and an escape such as `\u200b`
+in a string are decoded first, and then the same holds for them.
+
+Two kinds of characters read as the one they look like:
+
+| In the source | In the text |
+| --- | --- |
+| U+2010 HYPHEN, U+2011 NON-BREAKING HYPHEN | `-` |
+| U+2015 HORIZONTAL BAR, U+2E3A TWO-EM DASH, U+2E3B THREE-EM DASH, U+FE58 SMALL EM DASH | U+2014 EM DASH |
+
+An en dash stays an en dash, and a no-break space is a space. Letters are never
+folded. A Cyrillic `о` in a Latin word therefore still hides that word from the
+other rules, and [`format.hidden-character`](hidden-characters.md) reports it.
+
+The source map keeps every byte. A finding on a word covers the characters hidden
+in it and right after it, and `unswell fix` leaves them where they are. A block
+that holds nothing else is no prose and gets no finding. The Markdown grammar
+skips U+FEFF at the start of a paragraph, so that one is outside every block.
+
+The phrases, terms, and values of a policy or a ruleset are read in the same way.
+A regular expression that needs one of these characters could never match, and
+loading it is an error.
+
+The property is computed from the tables of Go's `unicode` package, so it follows
+the Unicode version of the toolchain that built the binary.
+
 ## Documentation comments
 
 In JavaScript, TypeScript, TSX and Java, a `/**` comment follows the JSDoc and

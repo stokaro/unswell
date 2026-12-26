@@ -1,6 +1,6 @@
 # Which rules ship enabled
 
-The catalog holds 62 rules. Twenty-nine are enabled by their descriptors and 33
+The catalog holds 63 rules. Thirty are enabled by their descriptors and 33
 are opt-in; strict additionally enables em-dash density and the six rules whose
 load falls on pages that people wrote. This page says how that split was chosen and what each opt-in rule was
 measured at. Every rule also carries its own reason: `unswell rules show ID`
@@ -153,6 +153,26 @@ On the reference of ADR 0056 neither is confirmed: the files that the first
 reports go from 54 to 55 of 985 after the commit, and those of the second
 from 41 to 42. People who clean AI-sounding wording out of documentation
 don't take these two habits out, so the rules rest on the comparison above.
+
+## Characters that a reader cannot see
+
+[ADR 0069](adr/0069-text-as-a-reader-sees-it.md) adds `format.hidden-character`,
+which names a character that shows nothing on the page and a look-alike letter in a
+Latin word. It ships on, as a warning with no gate and no weight. Its bar was the
+limit of ADR 0058, written on
+[issue 675](https://github.com/stokaro/unswell/issues/675) before the rule ran on
+these pages.
+
+| Pages that people wrote before November 2022 | Read | With a finding |
+| --- | ---: | ---: |
+| README files | 562 | 2 (0.4%) |
+| Documentation pages, test part | 60 | 1 (1.7%) |
+
+Five more of the 627 pages could not be read. Counted as if each had a finding, the
+shares are 1.1% and 3.3%. What people do with such a character when they clean a page
+is not known: on the test part of ADR 0056 the rule reports 3 files before the commit
+and 3 after it. The
+[record](../research/reviews/2026-12-26-hidden-characters/README.md) holds the counts.
 
 ## Listing on what editors removed
 
