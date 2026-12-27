@@ -24,6 +24,8 @@ provider watermark or tell you that a sentence is wrong.
 | --- | --- |
 | `attribution-cluster` | Two different reporting expressions, such as the ones above |
 | `article-framing` | A pair containing a phrase about scope, purpose, consequence or importance, such as “aims to” near “resulting in” |
+| `transition-pair` | Two different transitions that open nearby sentences, including sentences in separate paragraphs |
+| `significance-frame` | A verb and noun phrase that interpret an event, such as “underscores the need for” |
 | `modifier-cluster` | Two distinct modifiers from a set frequent in reference replies, within 16 words of one another in a sentence |
 | `rhetorical-turn` | A short staged question such as “The catch?” |
 | `answer-preview` | A phrase that announces an overview, breakdown or set of points |
@@ -39,7 +41,27 @@ match. A single unusual adjective or count is insufficient. The other
 [patterns](../style_markers.go) also cover short messages. Openings and
 offers have their own names so a reader can set them aside in an article.
 
-The [study](../research/origin/runs/2026-12-27-style-markers/README.md)
+## Reading across paragraphs
+
+> **However**, the bridge stayed open to cyclists.
+>
+> **Meanwhile**, buses took the northern route.
+
+Only the two openings are highlighted. Both may help the reader follow
+the change of subject. A lone transition or the same word twice does
+not form a pair. The checker requires a comma and allows up to two
+sentences in between. Each opening can take part in one pair. A heading,
+list or block of code breaks the sequence.
+
+In “The delay **highlights the importance of** maintenance,” the marker
+stops before “maintenance.” A reader can check what evidence connects the
+delay to the proposed remedy. The checker reports the first such phrase
+per sentence. Both new markers skip paragraphs with protected inline code.
+“The editor highlights the selected line” has no match.
+
+[The comparison](../research/origin/runs/2026-12-27-article-transitions/README.md)
+measures how often these two patterns appear in news and technical writing.
+The [earlier study](../research/origin/runs/2026-12-27-style-markers/README.md)
 compares originals with four rewrites per article and checks other collections.
 The difference is large for some news rewrites and small for technical edits.
 Lists in particular are common editorial devices. An empty section gives no

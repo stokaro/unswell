@@ -64,3 +64,27 @@ func TestMalformedMarkerRange(t *testing.T) {
 	_, err := report.Read(&buf)
 	c.Assert(err, qt.ErrorMatches, "invalid style marker.*")
 }
+
+func TestTransitionHighlightsSurviveRoundTrip(t *testing.T) {
+	for _, format := range []document.Format{document.Markdown, document.MDX, document.Plain} {
+		t.Run(string(format), func(t *testing.T) {
+			c := qt.New(t)
+			engine, err := unswell.New(unswell.Options{IncludeSource: true})
+			c.Assert(err, qt.IsNil)
+			const source = "However, Renée stayed.\n\nMeanwhile, buses left."
+			result, err := engine.Analyze(t.Context(), document.Source{Name: "article", Format: format, Bytes: []byte(source)})
+			c.Assert(err, qt.IsNil)
+			c.Assert(result.Gate.Passed, qt.IsTrue)
+			c.Assert(result.Findings, qt.HasLen, 0)
+			c.Assert(result.Documents[0].StyleMarkers, qt.HasLen, 1)
+			var buf bytes.Buffer
+			c.Assert(report.Write(&buf, "json", result, report.Options{}), qt.IsNil)
+			saved, err := report.Read(&buf)
+			c.Assert(err, qt.IsNil)
+			buf.Reset()
+			c.Assert(report.Write(&buf, "html", saved, report.Options{}), qt.IsNil)
+			c.Assert(buf.String(), qt.Contains, "<mark>However</mark>, Renée stayed.")
+			c.Assert(buf.String(), qt.Contains, "<mark>Meanwhile</mark>, buses left.")
+		})
+	}
+}
