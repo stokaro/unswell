@@ -13,8 +13,9 @@ speech of a page. It hears pages of a model that have none of the marks and no
 runs of plain sentences: against a human post with the same content its AUC is
 0.943, where the two older readings give 0.774. The index is now the highest of
 three readings, so a page can get a higher index than before. The JSON report has
-`readings.wording`. The reading names no place in the page, and `unswell fix`
-cannot lower it. [ADR 0068](docs/adr/0068-wording-reading.md) has the decision.
+`readings.wording`. The optional `wording_highlights` list locates up to
+three phrases and their sentences. These prompts leave the score, gate and
+`unswell fix` unchanged. [ADR 0068](docs/adr/0068-wording-reading.md) has the decision.
 
 ## 0.1.0-alpha.25
 

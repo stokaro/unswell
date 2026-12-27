@@ -21,6 +21,7 @@ type paragraph struct {
 }
 type htmlData struct {
 	Styles       markerSection
+	Wording      []wordingRow
 	PreparedRows []featureRow
 	FeatureRows  []featureRow
 	Result       unswell.RunResult
@@ -36,7 +37,8 @@ type htmlData struct {
 func identityEscape(value string) string { return value }
 
 func htmlReport(writer io.Writer, result unswell.RunResult, options Options) error {
-	data := htmlData{Styles: styleSection(result), PreparedRows: preparedRows(result), FeatureRows: featureRows(result),
+	data := htmlData{Wording: wordingRows(result),
+		Styles: styleSection(result), PreparedRows: preparedRows(result), FeatureRows: featureRows(result),
 		Result: result, Verdict: verdict(result), Probability: probabilitySummary(result, identityEscape),
 		Origin:   originSummary(result, identityEscape),
 		Findings: visible(result, options)}

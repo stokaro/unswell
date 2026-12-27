@@ -38,7 +38,7 @@ The second reading, the rhythm:
 | `plain-sentence-run` | two or more plain statements in a row: five to twenty words each, with no question mark, exclamation mark, parenthesis, colon, semicolon, or em dash |
 | `subject-opener-run` | three or more sentences in a row whose first word is an article, a demonstrative, or a personal pronoun, such as The, This, It, or You |
 
-The third reading, the wording, has no signals and no marks. A network with 33,697
+The third reading measures wording. A network with 33,697
 parameters reads the frequent words and the parts of speech of the page and gives
 one number. Emoji and code are neutral to it, an em dash reads as a comma, and table
 cells are left out. It is no language model, and it runs offline in the engine.
@@ -79,6 +79,25 @@ Two rules of `unswell check` report two habits of a page that the index does
 not count: paragraphs that end on a denial, and one formal register from the
 first line to the last. They are findings of their own and take no part in
 the index; see [Habits of a page](page-habits.md).
+
+## Where to review the wording
+
+When the wording reading reaches 40, the report can point to up to three
+phrases in different sentences. Run `unswell check guide.md --include-source
+--report html:guide.html` to see the sentences with the phrases highlighted.
+Leave out `--include-source` to keep just the locations and review questions.
+
+The network already computes a value at each token. A highlight covers a
+group of four to eighteen words whose average is above the page mean. Nearby
+words influence each value. The report favors places where you can check
+repetition, a reference or a long sentence. The questions come from simple
+text checks. The network learned to read whole pages and has no labels for
+good or bad sentences.
+
+A page can have a high reading without a suitable phrase. The highlights
+do not change the index, add findings, affect the gate or supply fixes.
+[ADR 0070](adr/0070-wording-highlights.md) gives the selection method and
+the limits of this experiment.
 
 ## In the report
 
@@ -138,6 +157,7 @@ The JSON report holds the index of every page under
 | --- | --- |
 | `status` | `available`, or `too_short` for a page below 150 prose words |
 | `index`, `level` | the index and its level |
+| `wording_highlights` | optional review prompts, with a phrase location and the enclosing sentence’s original byte span |
 | `readings` | the readings `marks`, `rhythm`, and `wording`, that the index is the highest of; `wording` is absent without part-of-speech tags |
 | `prose_words` | the words that the rates are taken over |
 | `signals` | for each signal its reading, its count, its rate per 1,000 words, and the advice; a run signal counts runs and gives the `sentences` in them, and its rate is of those sentences |

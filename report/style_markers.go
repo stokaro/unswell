@@ -93,6 +93,9 @@ func markerExcerpt(pieces []piece) string {
 
 func validateStyleMarkers(result unswell.RunResult) error {
 	for _, doc := range result.Documents {
+		if err := validateWording(doc); err != nil {
+			return err
+		}
 		for _, marker := range doc.StyleMarkers {
 			if marker.Kind == "" || marker.Message == "" || !validMarkerLocation(doc, marker.Location) {
 				return fmt.Errorf("invalid style marker for %q", doc.Name)

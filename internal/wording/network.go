@@ -129,7 +129,7 @@ func (r *tensorReader) take(count int) []float32 {
 }
 
 // mean gives the page score: the mean of the evidence over its positions.
-func (n *Network) mean(sequence []position) float64 {
+func (n *Network) mean(sequence []position, values []float32) float64 {
 	inputs := make([]float32, len(sequence)*dimension)
 	for index, item := range sequence {
 		row := inputs[index*dimension : (index+1)*dimension]
@@ -140,7 +140,8 @@ func (n *Network) mean(sequence []position) float64 {
 	}
 	total := 0.0
 	for index := range sequence {
-		total += float64(n.evidence(inputs, index))
+		values[index] = n.evidence(inputs, index)
+		total += float64(values[index])
 	}
 	return total / float64(len(sequence))
 }
