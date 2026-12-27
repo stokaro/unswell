@@ -42,6 +42,14 @@ def windows():
                 yield key, term, 1 if agent else 2
 
 
+def disclosure_windows():
+    for repo in REPOS:
+        key = f"{repo.replace('/', '-')}-2026-disclosure"
+        term = (f"repo:{repo} is:pr is:merged created:2026-01-01..2026-11-30 "
+                '"description was generated" "Copilot" in:body sort:created-asc')
+        yield key, term, 10
+
+
 def fetch(term, after):
     args = ["gh", "api", "graphql", "-f", f"query={QUERY}", "-f", f"term={term}"]
     if after:
@@ -58,9 +66,9 @@ def fetch(term, after):
             time.sleep(5 * 2**attempt)
 
 
-def collect(directory):
+def collect(directory, searches):
     directory.mkdir(parents=True, exist_ok=True)
-    for key, term, pages in windows():
+    for key, term, pages in searches:
         path = directory / (key + ".json")
         if path.exists():
             continue
@@ -76,4 +84,4 @@ def collect(directory):
 
 
 if __name__ == "__main__":
-    collect(Path(sys.argv[1]))
+    collect(Path(sys.argv[1]), [*windows(), *disclosure_windows()])

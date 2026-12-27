@@ -59,3 +59,22 @@ cannot equalize tasks, changes in contribution practice or writer mix.
 The outcomes describe observable writing and workflow, with no inference
 about the quality or authorship of any individual text. No example supplies
 a revision label, a verified generation endpoint or an independent test set.
+
+## Supplemental comparison, added before scoring
+
+Inspection of the returned bodies found user-filed PRs with explicit
+statements that Copilot generated the description. Sample up to 1,000
+merged PRs from January–November 2026 per project using the additional
+search in `disclosure_windows`. Pool with the primary search for this
+comparison only. Keep the primary sample and its template frequencies
+unchanged. An eligible user-filed PR may belong to both analyses.
+
+Require a standalone affirmative disclosure about the description itself
+outside a code fence. Separate "by" from "with" or assisted wording. A
+signature, a code credit, an AI checkbox, and a bare mention do not
+qualify. Strip the disclosure from the input. Review the matching line
+forms before measuring. Compare the pooled disclosed group to historical
+PRs and to contemporary user submissions without this specific disclosure,
+using the same matching rule. Report the two wording groups separately
+as well. The statements attest to assistance, with no check of later edits
+or of which words came from the tool.
