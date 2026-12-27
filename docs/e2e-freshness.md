@@ -1,9 +1,10 @@
 # Execute current CLI code in e2e checks
 
-The module runner uses `go test -count=1` for runtime and consumer modules.
-`make test`, `make check`, `make race`, native CI, and coverage runs use this
-runner (additional test flags still pass through). The Go build cache remains
-enabled; successful test results are not reused by these required checks.
+Both [the module runner](../scripts/modules.sh) and the [coverage
+runner](../scripts/validate_modules.py) pass `-count=1` to `go test` for
+each runtime and consumer module. This applies to `make test`, `make check`,
+`make race` and native CI. Go can reuse compiled packages but must execute
+the tests again.
 
 Root e2e tests build research commands from nested modules using `os/exec`.
 Those source files are outside the parent test package's import graph; editing

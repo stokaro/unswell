@@ -35,8 +35,8 @@ Under [ADR 0037](adr/0037-diagnostics-not-authorship.md), the active release pat
 improves explainable diagnostics. [ADR 0041](adr/0041-assistant-review-acceptance.md)
 records the September 17 decision to accept assistant review for diagnostic
 changes without an independent human reviewer. Calibrated probabilities, origin
-analysis and detector comparisons remain deferred. #123 has its own explicit
-start restriction and remains required for final validation.
+analysis and detector comparisons remain deferred. The maintainer authorized
+[final validation](validation.md) after reviewing those dispositions.
 
 ## Stages 0 and 1: alpha acceptance
 
@@ -54,7 +54,7 @@ start restriction and remains required for final validation.
 | Reports | Met | [reports](reports.md), [SARIF](sarif.md) and the end-to-end format checks on the three native platforms |
 | Operational behavior | Met | Cancellation, byte and block limits, empty input and failed-output tests in `extract`, `internal/cli` and the root package |
 | Determinism and ownership | Met | Root package tests for reordered inputs, worker counts and concurrent calls |
-| Project quality | Partly met | `make check`, the repository policy tests and their negative cases; race detection, active fuzzing and coverage collection stay deferred to [#123](https://github.com/stokaro/unswell/issues/123), the last roadmap item |
+| Project quality | Met | `make check`, `make race` and `make fuzz`. Repository tests reject missing or optional validation jobs and a check that omits coverage |
 | Native platforms and release | Met | The three native CI jobs, the [release audit](release/v0.1.0-alpha.3-audit.json) and [reproducible builds](reproducible-builds.md) |
 | Dogfooding | Met | The built CLI checks the repository's own Markdown, Go and Bash in every CI run; the MCP self-check compares the same evidence |
 
@@ -118,13 +118,13 @@ state.
 | Requirement | State | Evidence |
 | --- | --- | --- |
 | Stable rule qualification against a real corpus | Met for the declared stable set | The [builtin disposition record](../research/reviews/2026-12-27-builtin-rule-dispositions/README.md) evaluates the 37 rules enabled by technical or strict under [#26](https://github.com/stokaro/unswell/issues/26) and [ADR 0041](adr/0041-assistant-review-acceptance.md). `filler.wordy-phrase` qualifies as a strict warning. The record gives each remaining experimental, advisory, or configured-policy rule its own decision. |
-| Coverage and failure-path targets | Partly met | Failure-path tests and the [measurement recorded on #27](https://github.com/stokaro/unswell/issues/27): configuration 91.9%, engine and scoring 91.9%, rules 92.7%, source mapping 90.9%, 86.7% overall; the CI gate that enforces them is deferred to #123 |
+| Coverage and failure-path targets | Met | The [coverage report](validation.md#statement-coverage) applies the #27 thresholds to the full module inventory. Failure-path tests exercise cancellation, I/O and malformed inputs |
 | Reproducible performance and resource limits | Met | [Alpha.4 measurements](performance/alpha4/README.md): all 24 scans complete within 10 seconds and 512 MiB under a two-CPU quota. Synthetic, pytest, and FastAPI each exceed 100,000 prose words. Date-fns is smaller; its row establishes completeness and measured cost, not the word-count target. Historical failures and coverage changes remain recorded |
 | SARIF consumers, reproducible releases and formats | Met | [SARIF](sarif.md), [reproducible builds](reproducible-builds.md), the [release audit](release/v0.1.0-alpha.3-audit.json) and the format checks in [reports](reports.md) |
 | Documentation set | Met | [configuration](configuration.md), [custom rules](custom-rules.md), [API policy](public_api.md), [MCP](mcp.md), [containers](containers.md), [research](research.md), [editorial annotation](editorial-annotation.md), [training and evaluation](training.md), [reports](reports.md) and [installation](installation.md) |
 | Release inventory and notices | Met | [SBOM and notices](sbom.md) and the [release audit](release/v0.1.0-alpha.3-audit.json) |
 | Acceptance audit | Met | This page, kept current with the [roadmap](roadmap.md) |
-| Race detection, active fuzzing and coverage in CI | Deferred | [#123](https://github.com/stokaro/unswell/issues/123) is on hold and may start only on an explicit maintainer request, after every other implementation task has a recorded disposition. Prior measurements do not replace validation of the final tree |
+| Race detection, active fuzzing and coverage in CI | Met | [Validation](validation.md) covers six modules and 15 fuzz targets. [#123](https://github.com/stokaro/unswell/issues/123) records the merged commit, CI runs and counts |
 
 ## Contextual model follow-up
 
@@ -173,5 +173,4 @@ build. Distribution automation completed the alpha.3 cycle documented in
 [#66](https://github.com/stokaro/unswell/issues/66) and the
 [release evidence](alpha-distribution-evidence.md). That success does not verify
 future releases. [Alpha.4 evidence](release/v0.1.0-alpha.4.md) adds complete corpus scans and
-resource measurements for #219. Tap and Action update reviews remain pending;
-final validation remains deferred in #123.
+resource measurements for #219. Tap and Action update reviews remain pending.

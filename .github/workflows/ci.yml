@@ -35,6 +35,33 @@ jobs:
         run: |
           go version
           bash scripts/modules.sh test -timeout="$TEST_TIMEOUT"
+  race:
+    name: Race
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: tools/go.mod
+          cache-dependency-path: '**/go.sum'
+      - run: git rev-parse HEAD && go version
+      - run: make race
+  fuzz:
+    name: Active fuzzing
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: tools/go.mod
+          cache-dependency-path: '**/go.sum'
+      - run: make fuzz
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: fuzz-evidence
+          path: artifacts/fuzz/summary.json
+          if-no-files-found: error
   quality:
     name: Quality
     runs-on: ubuntu-latest
@@ -60,7 +87,12 @@ jobs:
           bash scripts/setup-mcp-publisher.sh
           make check-registry
       - run: make check
-      # Restore race detection, active fuzzing, and coverage in final validation (#123).
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: cover-evidence
+          path: artifacts/cover/summary.json
+          if-no-files-found: error
       - name: Vulnerability check
         shell: bash
         run: |

@@ -110,9 +110,8 @@ The [driver test](../goanalysis/driver_test.go) builds the executable and runs r
 passes; source bytes stay unchanged. An external consumer compiles the public API;
 module inventory drives native-platform, minimum-compiler, lint, and vulnerability
 checks. Library-boundary checks include a negative test for importing Unswell
-internals. Alpha API compatibility with previous releases is not required, and race
-detection and active fuzzing are deferred until the final validation task,
-[#123](https://github.com/stokaro/unswell/issues/123).
+internals. Alpha API compatibility with previous releases is not required.
+The adapter and its driver participate in [module validation](validation.md).
 
 The adapter does not register itself with stock golangci-lint or gopls; a future
 golangci-lint Module Plugin System wrapper can use this API while owning its own
