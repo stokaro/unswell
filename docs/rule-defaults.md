@@ -1,11 +1,14 @@
 # Which rules ship enabled
 
-The catalog holds 62 rules. Twenty-nine are enabled by their descriptors and 33
-are opt-in; strict additionally enables em-dash density and the six rules whose
-load falls on pages that people wrote. This page says how that split was chosen and what each opt-in rule was
-measured at. Every rule also carries its own reason: `unswell rules show ID`
+The catalog holds 63 rules. Thirty are enabled by their descriptors and 33
+are opt-in. The strict profile also enables em-dash density and the six rules
+whose load falls on pages that people wrote. Every rule also carries its own reason: `unswell rules show ID`
 prints it, the rules page shows it, and a test fails if an opt-in rule has
 none.
+
+The Unicode prose diagnostic passed the human-page limit on both historical
+test sets. It has zero score weight. The [Unicode measurement](../research/reviews/2026-12-27-unicode-prose/README.md)
+records the warning load and the comparison of findings and index readings.
 
 Five local constructions now request an edit review: document self-justification,
 evaluative closing clauses, circular definitions, bare verification slogans,

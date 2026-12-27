@@ -105,6 +105,19 @@ escape. Interpolation expressions and command substitutions insert protected
 boundaries so words on either side cannot form a false phrase. Strings nested
 inside an interpolation are checked as separate literals.
 
+After extraction and decoding, the text used by rules, word counts, and the
+page index skips Unicode `Default_Ignorable_Code_Point` characters, including
+soft hyphens, zero-width characters, direction controls, variation selectors,
+and tags. A source range that covers a word also covers any skipped bytes
+inside it. Protected boundaries still separate prose, and Unicode spaces
+still separate words.
+
+U+2010 and U+2011 read as ASCII hyphens. U+2015, U+2E3A, U+2E3B, and U+FE58
+read as em dashes and count as em dashes in `unswell compare`. Letters retain
+their script and width. The `format.hidden-character` rule reports
+suspicious characters with their original coordinates and describes the
+contexts where those characters belong.
+
 C and C++ accept a function-like macro used as a statement with a block and
 no semicolon (such as `list_for_each(pos, head) { ... }`). The call is blanked
 in a copy, so the block keeps its offsets. That holds only when the call

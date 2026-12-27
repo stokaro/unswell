@@ -243,6 +243,12 @@ The additive field is omitted by default. Old reports remain readable; strict
 older readers need an update when collection is explicitly requested. See
 [ADR 0017](adr/0017-feature-collection.md) for compatibility and remaining scope.
 
+Extraction normalizes ignorable characters and punctuation variants in
+`document.Block.MappedText` after recognizing protected regions and decoding
+escapes. When text changes,
+`document.Block.OriginalProse` retains the extracted text and mapping before
+normalization for source diagnostics. Both forms refer to original bytes.
+
 `document.Block.Excluded` marks an extracted block that the engine excluded from
 NLP and rules while retaining its identity, text, and mapping. `feature.Measure`
 returns unavailable values for a marked prose block; `nlp.PrepareUnits` returns

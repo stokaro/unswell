@@ -5,6 +5,8 @@ import (
 	"regexp"
 	"slices"
 	"strings"
+
+	"github.com/stokaro/unswell/internal/glyph"
 )
 
 // RevisionProtocol names the prompts, the answer shapes, and the acceptance
@@ -629,7 +631,11 @@ func (r *Revision) EmDashes() (page, revised int) {
 func emDashes(document *Document) int {
 	total := 0
 	for _, item := range document.Items {
-		total += strings.Count(item.Text, "—")
+		for _, r := range item.Text {
+			if glyph.EmDash(r) {
+				total++
+			}
+		}
 	}
 	return total
 }
