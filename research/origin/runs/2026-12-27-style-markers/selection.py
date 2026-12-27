@@ -7,18 +7,11 @@ import sys
 
 from discover import candidates, frequencies
 
-ROOT = Path(__file__).resolve().parents[4]
-
-
-def texts(source, start, end):
-    section = (ROOT / source).read_text().split(start, 1)[1].split(end, 1)[0]
-    section = section.replace('",', '|"')
-    return "".join(re.findall(r'"([^"]+)"', section))
+from verify import vocabulary
 
 
 def article_table(work):
-    selected = texts("article_markers.go", "var articlePhrases = indexPhrases(", "\n)")
-    selected = selected.rstrip("|").split("|")
+    selected = vocabulary()[:35]
     with (work / "articles-dev.jsonl").open() as data:
         counts = frequencies(data)
     scores = {p: ratio for ratio, p, n in candidates(counts)}
@@ -37,7 +30,7 @@ def reply_table(work):
             body = re.sub(r"```.*?```|`[^`]*`", " ", row["body"], flags=re.S)
             counts[row["group"] != "Dolly"].update(re.findall("[a-z]+", body.lower()))
     reference, responses = counts
-    selected = texts("style_markers.go", "var styleModifiers = strings.Fields(", "\n\n").split()
+    selected = vocabulary()[35:]
     print("Modifier", "Ratio", "Dolly", "Arena", sep="\t")
     for word in selected:
         ratio = (responses[word]+1)*reference.total()/((reference[word]+1)*responses.total())

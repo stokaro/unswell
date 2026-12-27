@@ -32,7 +32,7 @@ provider watermark or tell you that a sentence is wrong.
 | `reply-opening` | A stock acknowledgment followed by the start of an answer in the opening block |
 | `follow-up-offer` | An invitation to continue in either of the last two sentences of the final paragraph |
 
-The first two use [35 expressions](../article_markers.go) selected from news
+The first two use [35 expressions](../style_vocabulary.tsv) selected from news
 and web articles. Up to 64 words can separate them in one paragraph or
 heading. Pairs cannot share a word, cross protected code or reuse an earlier
 match. A single unusual adjective or count is insufficient. The other

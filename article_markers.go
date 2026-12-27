@@ -1,35 +1,40 @@
 package unswell
 
 import (
+	_ "embed"
 	"slices"
 	"strings"
 
 	"github.com/stokaro/unswell/document"
 )
 
-// These phrases had excess document frequency across both development
-// domains. See the selection record linked from docs/style-markers.md.
-var articlePhrases = indexPhrases(
-	"emphasized|stated that|stating|expressed|clarified|noted that the|notes that|emphasizing|acknowledged that|acknowledges|"+
-		"highlighted the|highlighted that|asserts|noting that|explained that|mentioned that|he stated|she stated",
-	"additionally|despite this|this move|this approach|ranging from|aims to|commitment to|the importance of|could potentially|"+
-		"resulting in|contributing to|anticipated to|to enhance|a comprehensive|a substantial|a significant|crucial for",
-)
+// The vocabulary contains the expressions selected in the development
+// study linked from docs/style-markers.md. Each row has a family and a
+// lowercase expression. See make check-style-markers for the selection audit.
+//
+//go:embed style_vocabulary.tsv
+var styleVocabulary string
+
+var articlePhrases, styleModifiers = indexStyleVocabulary()
 
 type articlePhrase struct {
 	text        string
 	attribution bool
 }
 
-func indexPhrases(attributions, framing string) map[string][]articlePhrase {
+func indexStyleVocabulary() (map[string][]articlePhrase, map[string]bool) {
 	index := make(map[string][]articlePhrase)
-	for i, group := range []string{attributions, framing} {
-		for text := range strings.SplitSeq(group, "|") {
-			first, _, _ := strings.Cut(text, " ")
-			index[first] = append(index[first], articlePhrase{text, i == 0})
+	modifiers := make(map[string]bool)
+	for row := range strings.SplitSeq(strings.TrimSpace(styleVocabulary), "\n") {
+		group, text, _ := strings.Cut(strings.TrimSuffix(row, "\r"), "\t")
+		if group == "modifier" {
+			modifiers[text] = true
+			continue
 		}
+		first, _, _ := strings.Cut(text, " ")
+		index[first] = append(index[first], articlePhrase{text, group == "attribution"})
 	}
-	return index
+	return index, modifiers
 }
 
 type articleWindow struct {

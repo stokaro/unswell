@@ -19,6 +19,16 @@ LABELS = ("Attribution", "Framing", "Modifiers", "Turn", "Preview", "Count", "Li
 BANDS = [(0, 50), (50, 150), (150, 300), (300, 10**9)]
 
 
+def vocabulary():
+    lines = (HERE.parents[3] / "style_vocabulary.tsv").read_text().splitlines()
+    labels = ["attribution"] * 18 + ["framing"] * 17 + ["modifier"] * 17
+    audit = (HERE / "selection.tsv").read_text().splitlines()
+    terms = [row.split("\t")[0] for row in audit[1:36] + audit[37:]]
+    if len(set(terms)) != 52 or lines != [f"{k}\t{v}" for k, v in zip(labels, terms)]:
+        raise ValueError("vocabulary differs from selection")
+    return terms
+
+
 def validate(row):
     fields = {"set", "group", "id", "sha"}
     if row.get("incomplete") is True:
@@ -149,6 +159,7 @@ def archive(work):
 
 
 if __name__ == "__main__":
+    vocabulary()
     if len(sys.argv) == 3 and sys.argv[1] == "--archive":
         archive(Path(sys.argv[2]))
     else:

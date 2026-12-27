@@ -41,11 +41,6 @@ var (
 		`is there (?:anything else|something specific) (?:you|I)|(?:I['’]d|I would) be happy to (?:help|elaborate|expand))\b`)
 )
 
-// These modifiers were selected on the development sample in the study
-// linked from docs/style-markers.md. Repeating one word is insufficient.
-var styleModifiers = strings.Fields("actionable compelling comprehensive crucial holistic impactful meaningful multifaceted " +
-	"nuanced proactive profound robust seamless strategic tailored transformative unwavering")
-
 type markerScan struct {
 	doc   *document.Document
 	found []StyleMarker
@@ -161,7 +156,7 @@ func (s *markerScan) modifiers(sentence document.Sentence) {
 			continue
 		}
 		distance++
-		if !slices.Contains(styleModifiers, t.Normal) {
+		if !styleModifiers[t.Normal] {
 			continue
 		}
 		if previous != nil && previous.Normal != t.Normal && distance <= 16 {
