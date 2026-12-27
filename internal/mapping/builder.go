@@ -27,6 +27,9 @@ func (b *Builder) Add(text string, span document.Span) {
 func (b *Builder) Source(src []byte, start, end int, decode bool) {
 	for i := start; i < end; {
 		text, size := next(src[i:end], decode)
+		if i == 0 && text == "\ufeff" && size == len("\ufeff") {
+			text = " "
+		}
 		b.Add(text, document.Span{Start: i, End: i + size})
 		i += size
 	}
@@ -47,7 +50,7 @@ func next(src []byte, decode bool) (string, int) {
 		}
 	}
 	r, size := utf8.DecodeRune(src)
-	if r == '\r' || r == '\ufeff' {
+	if r == '\r' {
 		return " ", size
 	}
 	return string(src[:size]), size

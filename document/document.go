@@ -116,8 +116,11 @@ type Block struct {
 	Context  []string     `json:"context,omitempty"`
 	List     *ListContext `json:"list,omitempty"`
 	MappedText
-	Sentences []Sentence `json:"sentences"`
-	Words     int        `json:"words"`
+	// OriginalProse keeps the extracted text and map before Unicode normalization
+	// when either differs. It has the same protected boundaries as MappedText.
+	OriginalProse *MappedText `json:"-"`
+	Sentences     []Sentence  `json:"sentences"`
+	Words         int         `json:"words"`
 }
 
 // ListContext describes a grammar-recognized Markdown list. IDs and item ordinals

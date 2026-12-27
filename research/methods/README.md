@@ -173,9 +173,14 @@ revisions 1 to 12 classified and measured is unchanged, and the two rules
 establish no authorship association.
 
 Revision 14, [`rule-classes-v1-r14.json`](rule-classes-v1-r14.json), covers the
-current 62-rule catalog. Paragraphs that end on a denial and a page that never
+62-rule catalog. Paragraphs that end on a denial and a page that never
 leaves one formal register are general style signals. Both were measured on
 posts of a product blog, on texts that two models wrote, and on pages that
-people wrote ([record](../reviews/2026-11-17-page-habits/README.md)). Current
-command tests use revision 14. The revisions before it stay as they are, and
-neither rule says who wrote a page.
+people wrote ([record](../reviews/2026-11-17-page-habits/README.md)). The
+revisions before it stay as they are.
+
+
+Revision 15 covers the current 63-rule catalog and adds the hidden-character
+diagnostic as general style. The current command tests use this revision.
+The Unicode measurement records the warning load on historical documentation.
+[Rule classes revision 15](rule-classes-v1-r15.json) · [Unicode measurement](../reviews/2026-12-27-unicode-prose/README.md)

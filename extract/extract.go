@@ -57,7 +57,20 @@ func Parse(ctx context.Context, src document.Source, options Options) (document.
 	if len(doc.Blocks) > options.MaxBlocks {
 		return doc, fmt.Errorf("source exceeds %d prose blocks", options.MaxBlocks)
 	}
+	normalizeBlocks(doc.Blocks)
 	return doc, ctx.Err()
+}
+
+func normalizeBlocks(blocks []document.Block) {
+	for i := range blocks {
+		block := &blocks[i]
+		normalized := mapping.NormalizeProse(block.MappedText)
+		if normalized.Text != block.Text {
+			original := block.MappedText
+			block.OriginalProse = &original
+			block.MappedText = normalized
+		}
+	}
 }
 
 func defaultOptions(options Options) Options {

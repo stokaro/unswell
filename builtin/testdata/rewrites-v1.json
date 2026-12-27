@@ -315,6 +315,11 @@
       "after": "## Quick start\n\n- Run the installer with the default options.\n- Check the result with `unswell version`.\n"
     },
     {
+      "rule": "format.hidden-character",
+      "before": "The client sends a re\u200bquest to QueryCache every 30 seconds.",
+      "after": "The client sends a request to QueryCache every 30 seconds."
+    },
+    {
       "rule": "format.em-dash-frequency",
       "format": "markdown",
       "before": "# Client\n\nThe client opens a connection — then waits. The pool keeps it — for a while. A timeout closes it — unless a request is pending.\n",

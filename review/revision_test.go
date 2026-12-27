@@ -409,11 +409,11 @@ func TestLostReadsCodeSpansOfAnyLength(t *testing.T) {
 
 func TestEmDashesAreCountedInProseOnly(t *testing.T) {
 	c := qt.New(t)
-	revised := strings.Replace(serviceRevision, "failure, and the delay", "failure—the delay", 1)
+	revised := strings.Replace(serviceRevision, "failure, and the delay", "failure\u2015\u2e3a\u2e3b\ufe58the delay", 1)
 	revised = strings.Replace(revised, "make start\n", "make start # the last step — optional\n", 1)
 	page, after := revisionOf(c, t, revised).EmDashes()
 	c.Assert(page, qt.Equals, 0)
-	c.Assert(after, qt.Equals, 1)
+	c.Assert(after, qt.Equals, 4)
 }
 
 func kept(count int) []review.Fact {
@@ -461,6 +461,8 @@ func TestJudgeAcceptsOnlyARevisionThatPassesEveryCheck(t *testing.T) {
 		},
 		{"no statement was checked", serviceRevision, review.SoundBetter, nil, nil, []string{"no statement of the page was checked"}},
 		{"an em dash is added", dashed, review.SoundBetter, kept(4), nil, []string{"the revision adds 1 em dashes"}},
+		{"a horizontal bar is added", strings.ReplaceAll(dashed, "—", "\u2015"), review.SoundBetter, kept(4), nil,
+			[]string{"the revision adds 1 em dashes"}},
 		{
 			"a number and a link are lost",
 			strings.NewReplacer("30 seconds", "half a minute", "[protocol](https://example.com/protocol)", "protocol").Replace(serviceRevision),

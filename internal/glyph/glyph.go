@@ -2,6 +2,8 @@
 // measurements treat alike.
 package glyph
 
+import "strings"
+
 // Pictograph reports whether a rune is a decorative emoji or pictographic
 // symbol: the emoji blocks, the miscellaneous symbols and dingbats, the
 // regional indicators, and a few stars and arrows that render as emoji.
@@ -16,4 +18,16 @@ func Pictograph(r rune) bool {
 		return true
 	}
 	return (r >= 0x1F300 && r <= 0x1FAFF) || (r >= 0x1F1E6 && r <= 0x1F1FF) || (r >= 0x2600 && r <= 0x27BF)
+}
+
+// EmojiBase includes pictographs and other emoji bases excluded from the
+// decorative rule. ASCII keycap bases require the enclosing keycap sequence.
+func EmojiBase(r rune) bool {
+	// Emoji property members outside Pictograph, from Unicode 15.0 emoji-data.txt.
+	const otherEmoji = "©®‼⁉™ℹ↔↕↖↗↘↙↩↪⌚⌛⌨⏏⏩⏪" +
+		"⏫⏬⏭⏮⏯⏰⏱⏲⏳⏸⏹⏺Ⓜ▪▫▶◀◻◼◽" +
+		"◾☑✅✔❌❎⤴⤵⬅⬛⬜〰〽㊗㊙🀄🃏🅰🅱🅾" +
+		"🅿🆎🆑🆒🆓🆔🆕🆖🆗🆘🆙🆚🈁🈂🈚🈯🈲🈳🈴🈵" +
+		"🈶🈷🈸🈹🈺🉐🉑"
+	return Pictograph(r) || strings.ContainsRune(otherEmoji, r)
 }
