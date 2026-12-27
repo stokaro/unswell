@@ -7,6 +7,13 @@ measures agreement with a native-speaking editor. The labels, reviews, and
 manifests are in the
 [corpus record](../../research/corpus/2026-11-11-assistant-panel/README.md).
 
+A later [confirmation review of `format.em-dash-frequency`](../../research/reviews/2026-12-27-rule-qualification/README.md)
+records separate source-bound positives, negatives, and clean blocks for
+[#26](https://github.com/stokaro/unswell/issues/26). The warning remains
+experimental and advisory after 6 of 15 judged reports were accepted on
+the new sample. The review also records historical report frequency for the
+63 current catalog rules.
+
 ## Documents
 
 | Set | Role | Documents | Repositories | Items | Words |
