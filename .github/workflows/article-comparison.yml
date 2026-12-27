@@ -1,4 +1,4 @@
-name: Article comparison
+name: Article checks
 on:
   push:
     branches: [codex/article-transitions]
@@ -11,25 +11,28 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
+          fetch-depth: 0
           persist-credentials: false
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5
         with:
           go-version-file: tools/go.mod
           cache-dependency-path: '**/go.sum'
-      - name: Check transition examples
+      - name: Test articles and saved reports
         run: |
-          gofmt -d article_transitions*.go style_markers.go
-          go test -count=1 -run 'TestArticleTransition|TestStyleMarker|TestMarker' .
-      - name: Fetch and compare the remaining articles
+          gofmt -d article_transitions*.go style_markers.go report/style_markers_test.go
+          go test -count=1 -run 'TestArticleTransition|TestTransitionHighlights|TestStyleMarker|TestMarker' . ./report
+      - name: Install GNU time and pinned ShellCheck
         run: |
-          work="$RUNNER_TEMP"
-          study=research/origin/runs/2026-12-27-article-transitions
-          prior=research/origin/runs/2026-12-27-style-markers
-          curl -fsSL --retry 2 https://codeload.github.com/vivek3141/ghostbuster-data/tar.gz/86ebd72590556a81622986fab736ab9227a948af -o "$work/ghost.tar.gz"
-          python3 -B "$prior/blogs.py" "$work"
-          python3 -B "$study/pages.py" "$work"
-          cp "$prior/scan.go.txt" "$work/scan.go"
-          go build -o "$work/scan" "$work/scan.go"
-          "$work/scan" < "$work/sample.jsonl" > "$work/measurements.jsonl"
-          python3 -B "$study/report.py" "$work/measurements.jsonl"
-          sed 's/^/COUNT /' "$work/measurements.jsonl"
+          sudo apt-get update
+          sudo apt-get install --yes --no-install-recommends time
+          bash scripts/setup-shellcheck.sh
+      - name: Validate changes
+        run: |
+          log="$RUNNER_TEMP/check.log"
+          if make -k check > "$log" 2>&1; then
+            grep -E '^overall:|^MCP self-check matched' "$log"
+          else
+            grep -E '^(--- FAIL|FAIL|panic:|make: \*\*\*|[^ ]+\.go:[0-9]+|[^ ]+\.md:[0-9]+)' "$log" | cut -c1-180 | head -80
+            tail -15 "$log" | cut -c1-180
+            exit 1
+          fi
