@@ -7,14 +7,14 @@ the HTML report to include the source.
 unswell check article.md --include-source --report html:article.html
 ```
 
-Open **Style markers** in the report. For example, in the sentence below the
-report highlights the two bold phrases separately.
+Open **Style markers** in the report. In this example, the checker highlights
+the two bold phrases separately.
 
 > The council **stated that** the bridge would reopen on Friday. The engineer
 > **emphasized** the need for a second inspection.
 
-The two phrases give a reason to check whom the story quotes and what they
-said. A reporter might need both. Keeping both has no cost in Unswell.
+Does the story make clear who said what? Here the reporter names two
+different sources and may want to keep both phrases. Neither affects the score.
 These marks cannot tell who wrote an article, identify a model, verify a
 provider watermark or tell you that a sentence is wrong.
 

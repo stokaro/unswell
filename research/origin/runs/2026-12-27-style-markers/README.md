@@ -1,9 +1,10 @@
 # Which expressions recur when models rewrite articles?
 
-In this experiment a pair of nearby reporting or framing expressions
-distinguished many rewrites from their sources. The difference varied
-substantially across news collections. It largely disappeared in edits
-of technical writing.
+How often do two phrases that report what someone said appear close
+together? We found such pairs on 336 of 1,200 rewrites of XSum news
+articles and on none of the 300 originals in the confirmation set.
+The gap varied across news collections. We rarely saw these pairs in
+edits of technical writing.
 
 Read the [plan and amendments](PROTOCOL.md), [complete tables](RESULTS.md)
 and [product decision](../../../../docs/adr/0069-local-style-markers.md).
