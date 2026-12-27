@@ -1311,6 +1311,18 @@
         },
         "source_hash": {
           "type": "string"
+        },
+        "style_markers": {
+          "items": {
+            "$ref": "#/$defs/unswell.StyleMarker"
+          },
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "style_markers_truncated": {
+          "type": "boolean"
         }
       },
       "required": [
@@ -2315,6 +2327,26 @@
         "assessments",
         "gate",
         "errors"
+      ],
+      "type": "object"
+    },
+    "unswell.StyleMarker": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "type": "string"
+        },
+        "location": {
+          "$ref": "#/$defs/unswell.Location"
+        },
+        "message": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "message",
+        "location"
       ],
       "type": "object"
     },

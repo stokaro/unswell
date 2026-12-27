@@ -62,3 +62,28 @@ a new **article** comparison before measuring any article marker.
   generalizes across generators. Position and structural patterns can enter
   the exploratory study independently of lexical discovery. Lock the choices
   before checking the other half. The same 5% review-load target applies.
+
+## Frozen comparison
+
+Reviewed by the Codex assistant. The positive and negative examples in
+`style_markers_test.go` check the matcher. No human annotation is implied.
+
+- On the article development set, inspect the output of `discover.py`.
+  Retain expressions with minimum smoothed ratio at least three. Choose
+  18 reporting phrases and 17 general framing phrases from that list by
+  hand. Exclude subject matter, names, figures and generic single
+  adjectives. The exact strings are in `article_markers.go`.
+- In an exploratory raw text approximation, allowing 16, 32 or 64 words
+  between distinct expressions produced progressively more matches on
+  rewrites. The widest window still had under 1% in both reference sets.
+  Use up to 64 intervening words within one extracted paragraph or heading,
+  pairing the nearest successive distinct hits and consuming both.
+- Include all nine marker kinds in reply and PR tables. In article tables
+  omit `reply-opening` and `follow-up-offer`. Count a page once per kind
+  and once for the union. Bands are 0–49, 50–149, 150–299 and 300+ extracted
+  words. Use all completed pages. Show incomplete and truncated counts.
+- Use the first 1,000 common relative file paths by hash in Ghostbuster's
+  news directories. Compare cohorts without assuming paired prompts.
+  Use the supplemental 2026 PR reference group without the disclosure rows.
+  The two disclosure groups describe involvement in a PR, which may have
+  no bearing on the prose.

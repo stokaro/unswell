@@ -1,0 +1,51 @@
+// Run from the repository root with this file copied to an external .go file.
+package main
+
+import (
+	"bufio"
+	"context"
+	"encoding/json"
+	"fmt"
+	"github.com/stokaro/unswell"
+	"github.com/stokaro/unswell/document"
+	"os"
+)
+
+func main() {
+	engine, err := unswell.New(unswell.Options{AllowEmpty: true, NoGate: true})
+	if err != nil {
+		panic(err)
+	}
+	in := bufio.NewScanner(os.Stdin)
+	in.Buffer(nil, 16<<20)
+	out := json.NewEncoder(os.Stdout)
+	for in.Scan() {
+		var r map[string]any
+		if err := json.Unmarshal(in.Bytes(), &r); err != nil {
+			panic(err)
+		}
+		result, err := engine.Analyze(context.Background(), document.Source{Name: "page.md", Format: document.Markdown, Bytes: []byte(r["body"].(string))})
+		delete(r, "body")
+		if err != nil || len(result.Documents) != 1 || result.Status != "complete" {
+			r["incomplete"] = true
+			fmt.Fprintln(os.Stderr, r["sha"], result.Status, err)
+		} else {
+			doc := result.Documents[0]
+			r["words"] = doc.ProseWords
+			counts := map[string]int{}
+			for _, m := range doc.StyleMarkers {
+				counts[m.Kind]++
+			}
+			r["counts"] = counts
+			if doc.StyleMarkersTruncated {
+				r["truncated"] = true
+			}
+		}
+		if err := out.Encode(r); err != nil {
+			panic(err)
+		}
+	}
+	if err := in.Err(); err != nil {
+		panic(err)
+	}
+}
