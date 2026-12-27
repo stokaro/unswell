@@ -6,6 +6,10 @@ whose load falls on pages that people wrote. Every rule also carries its own rea
 prints it, the rules page shows it, and a test fails if an opt-in rule has
 none.
 
+The [builtin rule disposition review](../research/reviews/2026-12-27-builtin-rule-dispositions/README.md)
+qualifies `filler.wordy-phrase` as a stable warning in strict. Higher report
+load on historical prose supports the technical profile's off setting.
+
 The Unicode prose diagnostic passed the human-page limit on both historical
 test sets. It has zero score weight. The [Unicode measurement](../research/reviews/2026-12-27-unicode-prose/README.md)
 records the warning load and the comparison of findings and index readings.

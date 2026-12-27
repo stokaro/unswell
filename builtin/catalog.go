@@ -22,7 +22,7 @@ func (c check) Evaluate(ctx context.Context, view rule.View, emit rule.Emitter) 
 	return c.evaluate(ctx, view, emit)
 }
 
-// Rules returns a fresh catalog. Heuristics remain experimental pending corpus validation.
+// Rules returns a fresh catalog with each rule's corpus qualification status.
 func Rules() []rule.Rule {
 	result := phraseRules()
 	result = append(result, contextRules()...)

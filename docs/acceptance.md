@@ -117,7 +117,7 @@ state.
 
 | Requirement | State | Evidence |
 | --- | --- | --- |
-| Stable rule qualification against a real corpus | Partly met | [#26](https://github.com/stokaro/unswell/issues/26) accepts assistant-reviewed evidence under [ADR 0041](adr/0041-assistant-review-acceptance.md). Each rule still needs contextual positives and negatives, confirmation results, and a recorded default decision. [ADR 0047](adr/0047-qualified-defaults-and-assistant-review.md) adds review by two assistants on the assistant-panel corpus and a final test on 772 real pages. The [qualification record](research/rule-qualification.md) links to the em-dash confirmation, which found six positive references and 40% precision. The warning remains experimental and advisory. |
+| Stable rule qualification against a real corpus | Met for the declared stable set | The [builtin disposition record](../research/reviews/2026-12-27-builtin-rule-dispositions/README.md) evaluates the 37 rules enabled by technical or strict under [#26](https://github.com/stokaro/unswell/issues/26) and [ADR 0041](adr/0041-assistant-review-acceptance.md). `filler.wordy-phrase` qualifies as a strict warning. The record gives each remaining experimental, advisory, or configured-policy rule its own decision. |
 | Coverage and failure-path targets | Partly met | Failure-path tests and the [measurement recorded on #27](https://github.com/stokaro/unswell/issues/27): configuration 91.9%, engine and scoring 91.9%, rules 92.7%, source mapping 90.9%, 86.7% overall; the CI gate that enforces them is deferred to #123 |
 | Reproducible performance and resource limits | Met | [Alpha.4 measurements](performance/alpha4/README.md): all 24 scans complete within 10 seconds and 512 MiB under a two-CPU quota. Synthetic, pytest, and FastAPI each exceed 100,000 prose words. Date-fns is smaller; its row establishes completeness and measured cost, not the word-count target. Historical failures and coverage changes remain recorded |
 | SARIF consumers, reproducible releases and formats | Met | [SARIF](sarif.md), [reproducible builds](reproducible-builds.md), the [release audit](release/v0.1.0-alpha.3-audit.json) and the format checks in [reports](reports.md) |
@@ -164,7 +164,7 @@ context; those findings are advisory.
 
 ## What this alpha does not claim
 
-The rule catalog is experimental. Diagnostic review metrics describe agreement
+Most catalog rules are experimental. Diagnostic review metrics describe agreement
 with the named reviewer on the declared sample. The whole-page audit publishes
 recall against assistant annotations; it establishes neither population accuracy
 nor independent human agreement. A revision probability is unavailable without

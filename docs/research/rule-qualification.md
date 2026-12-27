@@ -14,6 +14,11 @@ experimental and advisory after 6 of 15 judged reports were accepted on
 the new sample. The review also records historical report frequency for the
 63 current catalog rules.
 
+The [builtin rule disposition review](../../research/reviews/2026-12-27-builtin-rule-dispositions/README.md)
+evaluates all 37 rules enabled by technical or strict. It records a stable
+strict warning for `filler.wordy-phrase`, individual decisions for the other
+36 rules, and the findings and source-bound judgments behind those decisions.
+
 ## Documents
 
 | Set | Role | Documents | Repositories | Items | Words |

@@ -13,6 +13,13 @@ check-assistant-panel-corpus:
 	python3 -B research/corpus/2026-11-11-assistant-panel/verify_record.py
 	python3 -B -m unittest discover -s research/corpus/2026-11-11-assistant-panel -p 'test_*.py'
 
+.PHONY: check-builtin-rule-dispositions
+check: check-builtin-rule-dispositions
+
+check-builtin-rule-dispositions:
+	python3 -B research/reviews/2026-12-27-builtin-rule-dispositions/recount.py
+	python3 -B -m unittest discover -s research/reviews/2026-12-27-builtin-rule-dispositions -p 'test_*.py'
+
 check-human-reference:
 	python3 -B research/reviews/2026-11-12-human-reference/verify.py
 	python3 -B -m unittest discover -s research/reviews/2026-11-12-human-reference -p 'test_*.py'
