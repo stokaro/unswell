@@ -36,3 +36,29 @@ This is an English study. Examples supplied by the maintainer inform
 development. No assistant review counts as a human label. Measurements
 remain independent of user identity, provider metadata and publication date
 at inference. No rewriting or external service belongs in the check.
+
+## Article amendment before examining article markers
+
+The maintainer clarified that articles are the primary use case. The first
+draft of the detector and discovery counts on replies already exist. Freeze
+a new **article** comparison before measuring any article marker.
+
+- Use the XSum news and OpenWebText groups of ARB, with the original
+  [300/300 split per domain](../2026-11-08-arb-transfer/README.md).
+  Discover expressions on the calibration half only. Compare the same
+  human article with four H2L rewrites. Keep all versions of an article on
+  one side of the split. Report both the original and rewrite frequency
+  and how many paired articles gain or lose a marker.
+- Test transfer on Ghostbuster news (human, GPT and Claude), the 151
+  historical engineering blog coordinates of the style-guide study and
+  the long-prose-v3 historical documents and model versions. No fitting on
+  those sources. The older studies used some sources for other purposes.
+- Keep reply-only openings and invitations out of article results. Show
+  an article breakdown by marker family, including failures and rates per
+  reference page. Prefer nearby, distinct pieces of evidence to a single
+  term. Never classify a single word, author, publisher or model by itself.
+- Select candidate words and phrases by their excess **document frequency**
+  in rewrites in both development domains, then check whether the pattern
+  generalizes across generators. Position and structural patterns can enter
+  the exploratory study independently of lexical discovery. Lock the choices
+  before checking the other half. The same 5% review-load target applies.
