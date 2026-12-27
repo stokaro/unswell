@@ -12,7 +12,11 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
-      - name: Check frozen news sample
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5
+        with:
+          go-version-file: tools/go.mod
+          cache-dependency-path: '**/go.sum'
+      - name: Check transition examples
         run: |
-          curl -fsSL --retry 2 https://codeload.github.com/vivek3141/ghostbuster-data/tar.gz/86ebd72590556a81622986fab736ab9227a948af -o "$RUNNER_TEMP/ghost.tar.gz"
-          python3 -B research/origin/runs/2026-12-27-article-transitions/discover.py "$RUNNER_TEMP/ghost.tar.gz"
+          gofmt -d article_transitions*.go style_markers.go
+          go test -count=1 -run 'TestArticleTransition|TestStyleMarker|TestMarker' .

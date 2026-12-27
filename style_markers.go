@@ -42,9 +42,10 @@ var (
 )
 
 type markerScan struct {
-	doc   *document.Document
-	found []StyleMarker
-	err   error
+	doc        *document.Document
+	found      []StyleMarker
+	err        error
+	transition transitionWindow
 }
 
 func collectStyleMarkers(ctx context.Context, doc *document.Document, out *DocumentResult) error {
@@ -57,10 +58,11 @@ func collectStyleMarkers(ctx context.Context, doc *document.Document, out *Docum
 			return err
 		}
 		block := &doc.Blocks[i]
+		paragraph := scan.beginParagraph(i)
 		if block.Excluded || block.Words == 0 {
 			continue
 		}
-		scan.block(block, i == 0, i == len(doc.Blocks)-1)
+		scan.block(block, i == 0, i == len(doc.Blocks)-1, paragraph)
 		if scan.err != nil {
 			return scan.err
 		}
@@ -93,7 +95,7 @@ func (s *markerScan) add(kind, message string, spans []document.Span) {
 	s.found = append(s.found, StyleMarker{Kind: kind, Message: message, Location: loc})
 }
 
-func (s *markerScan) block(b *document.Block, first, last bool) {
+func (s *markerScan) block(b *document.Block, first, last, paragraph bool) {
 	switch b.Kind {
 	case "list-item":
 		s.labels(b)
@@ -113,6 +115,9 @@ func (s *markerScan) block(b *document.Block, first, last bool) {
 			s.prefix(b, start, end, first && i == 0, last && i >= len(b.Sentences)-2)
 			s.modifiers(sentence)
 			s.article(b, &window, sentence.Tokens)
+			if paragraph {
+				s.articleSentence(b, start, end, sentence.Tokens)
+			}
 		}
 	}
 }

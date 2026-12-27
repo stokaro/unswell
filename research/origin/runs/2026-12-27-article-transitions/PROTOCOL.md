@@ -26,3 +26,22 @@ marker, and length bands. Aim for at most 5% of each reference group
 marked and a higher share in generated news. Treat these as descriptive
 checks. A historical date supplies no judgment of quality or authorship.
 The reviewer is the Codex assistant. Keep the gate and scores unchanged.
+
+## Frozen matcher
+
+On the development pages a raw search for two distinct comma transitions
+anywhere marked 9 of 1,000 reference pages, 30 Claude pages and 231 GPT
+pages. The four verb families followed by “the” appeared on 6, 75 and
+80 pages respectively. These counts guided the choice of candidates.
+
+- Require distinct comma transitions at sentence starts within three
+  sentence steps. Include recap phrases. Pair each occurrence once.
+- For interpretations of significance, require a verb and one of the
+  selected noun phrases. Report at most the first per sentence.
+- Keep the matcher in paragraphs. Break the transition window at code,
+  lists, headings and other interruptions. Report the two kinds separately.
+- Use the remaining news keys after the first thousand, up to 1,000.
+  Also check the 151 engineering posts from the earlier article study.
+  Count pages with a new kind and no old article kind as additions.
+  Exclude reply openings and offers. A capped result may hide matches.
+  Check 0–149, 150–299 and 300+ prose words. No fitting after this point.
