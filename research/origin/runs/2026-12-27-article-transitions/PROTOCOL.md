@@ -45,3 +45,18 @@ pages. The four verb families followed by “the” appeared on 6, 75 and
   Count pages with a new kind and no old article kind as additions.
   Exclude reply openings and offers. A capped result may hide matches.
   Check 0–149, 150–299 and 300+ prose words. No fitting after this point.
+
+## Amendment before confirmation
+
+[The inventory check](https://github.com/stokaro/unswell/actions/runs/52158322456)
+found exactly 1,000 common keys. The first collection has no unused
+three-way sample. The run stopped before scoring any page. Keep all
+Ghostbuster counts exploratory.
+
+Keep the [matcher](https://github.com/stokaro/unswell/commit/59cdbbb0583c5a6517850fad977df45321342567)
+unchanged. Check transfer on the XSum news and OpenWebText pages in
+ARB instead. Use all 600 sources per domain and four H2L rewrites of
+each. Count the gain and loss of marks per generator on matching source
+IDs. The earlier study used these pages for different markers. Here the
+development collection for the new patterns is Reuters alone. Keep the
+technical and engineering controls as planned.
