@@ -20,3 +20,16 @@ jobs:
         run: |
           gofmt -d article_transitions*.go style_markers.go
           go test -count=1 -run 'TestArticleTransition|TestStyleMarker|TestMarker' .
+      - name: Fetch and compare the remaining articles
+        run: |
+          work="$RUNNER_TEMP"
+          study=research/origin/runs/2026-12-27-article-transitions
+          prior=research/origin/runs/2026-12-27-style-markers
+          curl -fsSL --retry 2 https://codeload.github.com/vivek3141/ghostbuster-data/tar.gz/86ebd72590556a81622986fab736ab9227a948af -o "$work/ghost.tar.gz"
+          python3 -B "$prior/blogs.py" "$work"
+          python3 -B "$study/pages.py" "$work"
+          cp "$prior/scan.go.txt" "$work/scan.go"
+          go build -o "$work/scan" "$work/scan.go"
+          "$work/scan" < "$work/sample.jsonl" > "$work/measurements.jsonl"
+          python3 -B "$study/report.py" "$work/measurements.jsonl"
+          sed 's/^/COUNT /' "$work/measurements.jsonl"
