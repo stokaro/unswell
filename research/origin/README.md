@@ -49,6 +49,13 @@ written by a tool.
 
 ## Runs
 
+The [December 2026 pull request study](runs/2026-12-27-pr-descriptions/README.md)
+compares historical descriptions, contemporary user submissions, Copilot
+agent PRs and explicit credits for writing the description. Among matched
+long descriptions, a Copilot credit went with a higher page index in 66/72
+pairs against 2021 and 55/114 against other 2026 submissions. Most PRs were
+too short for an index. The observations stay outside training and gates.
+
 The [RACE source-matched transfer screen](runs/2026-11-09-race-transfer/README.md)
 ran the published, unchanged RACE encoder checkpoint on 60 ARB human sources
 and 240 paired rewrites. All 300 documents scored, but the registered advance
