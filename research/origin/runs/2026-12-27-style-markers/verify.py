@@ -127,21 +127,31 @@ def changes(groups):
 
 
 def report(groups):
-    parts = ["# Local patterns by source",
-             "Each column counts pages. A page may contain several kinds. Missed scans leave the denominator. "
-             "Capped means the engine stopped recording after 32. The second table in each section gives pages "
-             "marked over pages scanned in four word bands. The article sections omit reply openings and offers. "
-             "See the [study](README.md) for sources, labels and limits."]
-    for name, title in [("articles-test", "Held-out articles and technical transfer"),
+    introduction = (
+        "Each column counts pages. A page may contain several kinds. Missed scans leave the denominator. "
+        "Capped means the engine stopped recording after 32. The second table on each page gives pages "
+        "marked over pages scanned in four word bands. Article counts omit reply openings and offers. "
+        "See the [study](README.md) for sources, labels and limits."
+    )
+    summaries = []
+    output = {}
+    held = groups["articles-test"]
+    sections = {**groups,
+                "articles-test": {k: v for k, v in held.items() if k.startswith(("owt ", "xsum "))},
+                "technical": {k: v for k, v in held.items() if not k.startswith(("owt ", "xsum "))}}
+    for name, title in [("articles-test", "Held-out news and web articles"),
+                        ("technical", "Technical transfer and engineering blogs"),
                         ("news", "Independent news collection"), ("confirm", "Replies and paired questions"),
                         ("prs", "Cleaned pull request descriptions"), ("articles-dev", "Article development"),
                         ("dev", "Reply development")]:
-        parts.append("## " + title)
-        kinds = ARTICLE if name.startswith("articles") or name == "news" else KINDS
-        parts.extend(prevalence(groups[name], kinds))
+        kinds = ARTICLE if name.startswith("articles") or name in ("news", "technical") else KINDS
+        parts = ["# " + title, *prevalence(sections[name], kinds)]
         if name.startswith("articles"):
-            parts.extend(["### Changes within each article in " + name, changes(groups[name])])
-    return "\n\n".join(parts) + "\n"
+            parts.extend(["## Changes within each article in " + name, changes(sections[name])])
+        summaries.append(f"- [{title}]({name}.md)")
+        output[HERE / (name + ".md")] = "\n\n".join(parts) + "\n"
+    output[OUTPUT] = "# Local patterns by source\n\n" + introduction + "\n\n" + "\n".join(summaries) + "\n"
+    return output
 
 
 def archive(work):
@@ -154,7 +164,8 @@ def archive(work):
     data = "".join(lines).encode()
     output = report(read(data))
     RECORD.write_bytes(gzip.compress(data, mtime=0))
-    OUTPUT.write_text(output)
+    for path, text in output.items():
+        path.write_text(text)
     print(hashlib.sha256(data).hexdigest())
 
 
@@ -166,5 +177,6 @@ if __name__ == "__main__":
         data = gzip.decompress(RECORD.read_bytes())
         if hashlib.sha256(data).hexdigest() != "c4a070307cc3f9b30938ab6aefc7bff938e9a436c28dd0a9b7a54e6aa99dd86f":
             raise ValueError("record changed")
-        if report(read(data)) != OUTPUT.read_text():
-            raise ValueError("report changed")
+        for path, text in report(read(data)).items():
+            if path.read_text() != text:
+                raise ValueError(f"report changed: {path.name}")
