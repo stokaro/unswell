@@ -1,40 +1,37 @@
 # ADR 0069. Point to patterns in the source independently of the page index
 
-Proposed December 27, 2026. Takes effect on merge.
+Accepted on December 27, 2026 in [PR #680](https://github.com/stokaro/unswell/pull/680).
 
 ## Why
 
-Editors need to find the words behind a recurring article style. A page
-can have a high [wording reading](0068-wording-reading.md) without a single
-localized mark. Its network returns one value for the whole page. It gives
-no evidence for an offset. A short message may not qualify for the page
-index at all.
+Suppose a news editor sees a high [wording reading](0068-wording-reading.md).
+Which words should the editor look at? The network gives one value for the
+whole page, so it can't point to a passage. Short messages can fall below
+the 150 words needed for the index.
 
 ## Decision
 
 Add optional [style markers](../style-markers.md) to each document in a
-check. Map visible expressions back to original bytes during analysis.
-Use a bounded list of separate ranges so the reader can see which words
-form a pair. Renderers reuse those ranges even after the file changes.
-The checker needs no provider integration, download, model call or key.
+check. When a pair of phrases matches, save the original byte ranges of
+both phrases. That lets a report highlight just those words, even if the
+file has changed since the scan. The checker works offline with no model
+call, download or provider key.
 
-The [comparison](../../research/origin/runs/2026-12-27-style-markers/README.md)
-supports a narrow claim about frequency. Two nearby expressions in news
-rewrites can be informative together even though a reporter uses each one
-in ordinary writing. Technical documents provide counterexamples to a
-universal interpretation. Report structure and conversation patterns under
-separate names. Keep the two conversational bookends out of article statistics.
+In the [study](../../research/origin/runs/2026-12-27-style-markers/README.md),
+news rewrites often paired phrases that reporters use on their own.
+We rarely saw those pairs in light edits of technical prose. We report
+list structure and reply patterns separately. The article counts exclude
+reply openings and offers to continue a conversation.
 
-Following [ADR 0036](0036-llm-pattern-evidence.md), no origin label or
-probability follows from the sample. This adds no rule, severity, editorial
-score, page weight, gate or proposed edit. In particular, a list may be worth
-keeping in full. An existing rule or page mark can still recognize the same
-source independently. Results that omit source retain coordinates only.
+Following [ADR 0036](0036-llm-pattern-evidence.md), we draw no conclusion
+about who wrote a passage. A marker adds no rule, severity, editorial
+score, page weight, gate or proposed edit. An existing rule or page mark
+can still match the same words on its own. Reports that omit the source
+keep the locations and explanations.
 
 ## Consequences
 
-The explanation costs space in reports. Limit the number and extent of
-excerpts and identify truncation. Some constructions will be missed,
-especially across paragraphs. English lists and news formulas may highlight
-legitimate house style. Before adding a weight or an editorial recommendation,
-collect evidence appropriate to that decision on separate pages.
+To keep reports readable, we limit the number and length of excerpts and
+tell readers when we omit matches. We miss pairs across paragraphs, and
+some marks may reflect a publication's house style. Before giving a pattern
+a weight or recommending an edit, test that decision on separate pages.
