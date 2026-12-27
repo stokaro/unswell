@@ -56,7 +56,8 @@ list or block of code breaks the sequence.
 In “The delay **highlights the importance of** maintenance,” the marker
 stops before “maintenance.” A reader can check what evidence connects the
 delay to the proposed remedy. The checker reports the first such phrase
-per sentence. “The editor highlights the selected line” has no match.
+per sentence. Both new markers skip paragraphs with protected inline code.
+“The editor highlights the selected line” has no match.
 
 [The comparison](../research/origin/runs/2026-12-27-article-transitions/README.md)
 measures how often these two patterns appear in news and technical writing.

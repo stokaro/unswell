@@ -1,4 +1,4 @@
-name: Article comparison
+name: Article report verification
 on:
   push:
     branches: [codex/article-transitions]
@@ -20,18 +20,18 @@ jobs:
         run: |
           gofmt -d article_transitions*.go style_markers.go
           go test -count=1 -run 'TestArticleTransition|TestStyleMarker|TestMarker' .
-      - name: Fetch and compare the remaining articles
+      - name: Verify the study record
+        run: make check-article-transitions
+      - name: Validate the edited prose and code
         run: |
-          work="$RUNNER_TEMP"
-          study=research/origin/runs/2026-12-27-article-transitions
-          prior=research/origin/runs/2026-12-27-style-markers
-          python3 -m pip install --quiet duckdb==1.4.3
-          curl -fsSL --retry 2 https://huggingface.co/datasets/giper45/ARB-Dataset/resolve/e03387f3d53efcaec9ca068c8e902e5f55611fe9/data/arb.parquet -o "$work/arb.parquet"
-          python3 -B "$prior/blogs.py" "$work"
-          python3 -B "$prior/articles.py" "$work"
-          cat "$work/articles-dev.jsonl" "$work/articles-test.jsonl" > "$work/sample.jsonl"
-          cp "$prior/scan.go.txt" "$work/scan.go"
-          go build -o "$work/scan" "$work/scan.go"
-          "$work/scan" < "$work/sample.jsonl" > "$work/measurements.jsonl"
-          python3 -B "$study/report.py" "$work/measurements.jsonl"
-          gzip -n -9 -c "$work/measurements.jsonl" | base64 -w 2048 | sed 's/^/ARCHIVE /'
+          go build -o bin/unswell ./cmd/unswell
+          bin/unswell check article_transitions.go style_markers.go docs/style-markers.md research/origin/runs/2026-12-27-article-transitions/{README,PROTOCOL,RESULTS}.md --config .unswell.yaml --report json:"$RUNNER_TEMP/results.json" || {
+            jq '.status, .gate, [.findings[]|{rule: .rule_id, message: .message, file: .location.path, start: .location.start}][:15]' "$RUNNER_TEMP/results.json"
+            exit 1
+          }
+      - name: Lint updated packages
+        run: |
+          golangci=$(cd tools && go tool -n golangci-lint)
+          "$golangci" run --config .golangci.yml . ./report
+          qtlint=$(cd tools && go tool -n qtlint)
+          "$qtlint" -require-qt-c-receiver -require-data-rows -require-testing-run . ./report
