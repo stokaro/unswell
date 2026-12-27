@@ -21,6 +21,10 @@ Source text is omitted unless `--include-source` is selected: without it, report
 still retain paths, coordinates, messages, metrics and score traces. With it,
 saved reports can show highlighted paragraphs after originals change or disappear.
 
+The [style markers](style-markers.md) section locates patterns in plain
+text, Markdown and MDX. HTML highlights each segment separately. Text and
+Markdown enclose the selected words in ⟦ ⟧ when the source is available.
+
 For each Markdown or MDX page, the text, Markdown, and JSON reports carry the
 [AI-sounding index](ai-sounding-index.md) with the places of its marks. A mark
 holds its position and no source text, except that a `stock-word` mark holds its

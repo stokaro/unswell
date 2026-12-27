@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+`unswell check` now locates [style markers](docs/style-markers.md) in
+English articles and short messages. The HTML report can highlight
+individual phrases with `--include-source`. The JSON result carries their
+ranges even without the text. No score, gate or automatic edit uses them.
+
 The AI-sounding index has a third reading, `wording`. A small network inside the
 binary, 135 KB of weights in pure Go, reads the frequent words and the parts of
 speech of a page. It hears pages of a model that have none of the marks and no

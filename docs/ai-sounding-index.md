@@ -1,5 +1,8 @@
 # AI-sounding index and `unswell fix`
 
+For highlights of reporting phrases, transitions and other local patterns,
+see [style markers](style-markers.md). They have no weight in this index.
+
 `unswell check` gives every Markdown or MDX page of 150 prose words or more an
 index from 0 to 100. The index is the highest of three readings of the page. The first
 counts the marks that people remove when they clean AI-sounding wording out of

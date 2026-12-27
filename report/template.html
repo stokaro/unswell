@@ -13,7 +13,7 @@ label{display:inline-block;margin-right:1rem}input,select{font:inherit;padding:.
 <header><h1>Unswell: {{.Verdict}}</h1><p>{{len .Result.Documents}} documents · {{len .Result.Findings}} findings · analysis {{.Result.Status}}</p>
 {{if .Probability}}<p>Revision probability: {{.Probability}} Index values are points out of 100.</p>{{else}}<p>Revision probability: <strong>unavailable</strong>. This alpha has no calibrated revision model. Index values are points out of 100.</p>{{end}}
 {{if .Origin}}<p>Origin estimate: {{.Origin}}</p>{{end}}
-<nav aria-label="Report sections"><ul><li><a href="#gate">Gate</a></li><li><a href="#files">Files and coverage</a></li><li><a href="#findings">Findings</a></li><li><a href="#paragraphs">Paragraph scores</a></li>{{if .Result.Suppressions}}<li><a href="#suppressions">Source permissions</a></li>{{end}}{{if .Result.Features}}<li><a href="#features">Shared measurements</a></li>{{end}}{{if .Result.PreparedFeatures}}<li><a href="#prepared-features">Prepared measurements</a></li>{{end}}<li><a href="#manifest">Analysis manifest</a></li></ul></nav></header>
+<nav aria-label="Report sections"><ul><li><a href="#gate">Gate</a></li><li><a href="#files">Files and coverage</a></li>{{if .Styles.Rows}}<li><a href="#style-markers">Style markers</a></li>{{end}}<li><a href="#findings">Findings</a></li><li><a href="#paragraphs">Paragraph scores</a></li>{{if .Result.Suppressions}}<li><a href="#suppressions">Source permissions</a></li>{{end}}{{if .Result.Features}}<li><a href="#features">Shared measurements</a></li>{{end}}{{if .Result.PreparedFeatures}}<li><a href="#prepared-features">Prepared measurements</a></li>{{end}}<li><a href="#manifest">Analysis manifest</a></li></ul></nav></header>
 <main><section id="gate"><h2>Gate decision</h2>{{range .Result.Gate.Reasons}}<p><a href="#finding-{{.FindingID}}">{{.Path}}</a>: {{.Message}}</p>{{else}}<p>No editorial gate failures.</p>{{end}}
 {{range .Result.Errors}}<p class="error">Operational error: {{.Path}} — {{.Message}}</p>{{end}}
 {{range .Result.Abstentions}}<p>Rule abstained: {{.Path}} — {{.RuleID}} ({{.Reason}}){{if .Detail}}: {{.Detail}}{{end}}</p>{{end}}</section>
@@ -38,7 +38,12 @@ label{display:inline-block;margin-right:1rem}input,select{font:inherit;padding:.
 {{if .ConfigHash}}<p>Effective policy: <code>{{.ConfigHash}}</code></p>{{end}}
 {{if .AppliedOverrides}}<p>Applied file overrides:</p><ul>{{range .AppliedOverrides}}<li>{{.}}</li>{{end}}</ul>{{end}}
 <ul>{{range .Excluded}}<li>{{.Reason}}: bytes [{{.Span.Start}}, {{.Span.End}})</li>{{end}}</ul></details>{{end}}</section>
-<section id="findings"><h2>Findings</h2><div class="filters" hidden id="filters">
+{{if .Styles.Rows}}<section id="style-markers"><h2>Style markers</h2>
+<p>These patterns occur in human writing too. They carry no score and cannot establish authorship.</p>
+{{range .Styles.Rows}}<article class="note"><h3>{{.Marker.Kind}} <small>{{.Marker.Location.Path}}:{{.Marker.Location.Start.Line}}:{{.Marker.Location.Start.Column}}</small></h3>
+{{if .Pieces}}<pre>{{range .Pieces}}{{if .Highlight}}<mark>{{.Text}}</mark>{{else}}{{.Text}}{{end}}{{end}}</pre>{{end}}
+<p>{{.Marker.Message}}</p></article>{{end}}
+{{if .Styles.Limited}}<p>Additional style markers omitted.</p>{{end}}</section>{{end}}<section id="findings"><h2>Findings</h2><div class="filters" hidden id="filters">
 <label>Severity <select id="severity"><option value="">All</option><option>error</option><option>warning</option><option>note</option></select></label>
 <label>Rule or group <input id="query" type="search" placeholder="Filter findings"></label><p id="filter-count" role="status"></p></div>
 {{range .Findings}}<article id="finding-{{.ID}}" class="finding {{.Severity}}" data-severity="{{.Severity}}" data-rule="{{.RuleID}}" data-group="{{.Group}}">

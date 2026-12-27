@@ -97,6 +97,9 @@ func (e *Engine) summarizeSource(ctx context.Context, result *RunResult, doc doc
 		return err
 	}
 	e.assess(result, doc, estimates, origins)
+	if err := collectStyleMarkers(ctx, &doc, &result.Documents[0]); err != nil {
+		return err
+	}
 	if err := e.indexPage(ctx, result, doc); err != nil {
 		return err
 	}

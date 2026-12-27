@@ -112,6 +112,9 @@ type DocumentResult struct {
 	// AISounding is the page-level index for a Markdown or MDX page and
 	// absent for other documents.
 	AISounding *AISounding `json:"ai_sounding,omitempty"`
+	// StyleMarkers locate surface patterns independently of the page index.
+	StyleMarkers          []StyleMarker `json:"style_markers,omitempty"`
+	StyleMarkersTruncated bool          `json:"style_markers_truncated,omitempty"`
 }
 
 // Manifest records the exact execution policy and feature versions, without time.
