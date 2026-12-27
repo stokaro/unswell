@@ -68,6 +68,12 @@ model's post with an AUC of 0.94, where the other two readings gave 0.77. It nam
 no place, and a page that a model only edited stays hard to hear; see the
 [record](research/reviews/2026-12-25-wording-network/README.md).
 
+To see [style markers](docs/style-markers.md) in an article, run
+`unswell check article.md --include-source --report html:article.html`.
+The report highlights pairs of reporting phrases and other recurring
+patterns in place. It also works on short messages. These observations
+carry no score, make no edits and cannot establish authorship.
+
 `unswell review` gives a document to a model you name, which reads it in
 context and flags sentences to tighten. Unswell binds each flag to the exact
 place in the source and drops a flag that does not quote its sentence.

@@ -13,6 +13,13 @@ check-assistant-panel-corpus:
 	python3 -B research/corpus/2026-11-11-assistant-panel/verify_record.py
 	python3 -B -m unittest discover -s research/corpus/2026-11-11-assistant-panel -p 'test_*.py'
 
+.PHONY: check-style-markers
+check: check-style-markers
+
+check-style-markers:
+	python3 -B research/origin/runs/2026-12-27-style-markers/verify.py
+	python3 -B -m unittest discover -s research/origin/runs/2026-12-27-style-markers -p 'test_*.py'
+
 .PHONY: check-pr-descriptions
 check: check-pr-descriptions
 

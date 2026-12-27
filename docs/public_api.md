@@ -4,6 +4,10 @@ All public packages are experimental during `v0.1.0-alpha.*`. An alpha suffix do
 not excuse unannounced incompatible changes: compare API changes against the
 preceding release and document intentional differences. Pin the exact release.
 
+The root package adds `StyleMarker` and the optional `DocumentResult` fields
+`StyleMarkers` and `StyleMarkersTruncated`. Consumers should use the
+[separate segments](style-markers.md) to highlight the contributing words.
+
 | Import path | Purpose | Stability |
 | --- | --- | --- |
 | `github.com/stokaro/unswell` | Engine, options and versioned results | alpha |

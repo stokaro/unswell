@@ -48,6 +48,9 @@ func validateSaved(data []byte, result unswell.RunResult) error {
 	if err := schema.Validate(value); err != nil {
 		return fmt.Errorf("invalid saved result: %w", err)
 	}
+	if err := validateStyleMarkers(result); err != nil {
+		return err
+	}
 	return validateCompletion(result)
 }
 
