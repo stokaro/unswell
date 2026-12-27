@@ -36,12 +36,11 @@ Repository checks enforce the package convention, exception filename, and the
 presence and placement of the explanation across all Go modules. Review must
 assess whether the explanation warrants whitebox access.
 
-Run `make check` before publishing. Race detection, active fuzzing, and coverage are deferred
-during alpha implementation, including concurrency changes. Do not run them as
-routine validation. Preserve the tests, fuzz seeds, and explicit `make race` and
-`make fuzz` targets. Do not repeat ordinary tests just to collect coverage during
-implementation. Restore these checks and fix their findings as the final roadmap
-task, [#123](https://github.com/stokaro/unswell/issues/123).
+Run `make check` before publishing. It collects statement coverage during
+the test run. Run `make race` for changes to concurrency or shared state.
+Run `make fuzz` when changing parsers, matchers, or fuzz targets. Keep
+minimized examples as regression tests. [Validation](docs/validation.md)
+lists the CI budgets and coverage thresholds.
 
 Backward compatibility is not required during alpha development. Change APIs and
 artifact formats when needed, update their documentation and consumers, and reject

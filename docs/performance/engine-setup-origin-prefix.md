@@ -27,4 +27,4 @@ The benchmark measures actual allocations, not peak resident memory. Existing
 configuration and engine tests verify policy behavior. Final acceptance for
 #338 also requires the complete Windows suite on the minimum compiler with
 measured margin; these macOS samples alone do not establish that result.
-Race, active fuzzing, and coverage remain deferred under #123.
+The deferral in effect at the time ended with [#123](../validation.md).

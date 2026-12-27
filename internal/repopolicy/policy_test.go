@@ -20,7 +20,14 @@ func fixture() fstest.MapFS {
 		"engine.go":          {Data: []byte("package unswell\nimport \"context\"\n")},
 		".github/workflows/ci.yml": {Data: []byte("uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09\n" +
 			"os: [ubuntu-latest, macos-latest, windows-latest]\nGOTOOLCHAIN: local\ngo-version-file: go.mod\n" +
-			"run: scripts/modules.sh test\nrun: make check\n")},
+			"run: scripts/modules.sh test\njobs:\n" +
+			"  race:\n    steps:\n      - run: make race\n" +
+			"  fuzz:\n    steps:\n      - run: make fuzz\n" +
+			"  quality:\n    steps:\n      - run: make check\n")},
+		"Makefile": {Data: []byte("check: tidy cover lint\n" +
+			"race:\n\tbash scripts/modules.sh test -race -timeout 60m\n" +
+			"fuzz:\n\tpython3 -B scripts/validate_modules.py fuzz\n" +
+			"cover:\n\tpython3 -B scripts/validate_modules.py cover\n")},
 		"result.go":       {Data: []byte("package unswell\n\nconst Version = \"0.1.0-alpha.21\"\n")},
 		"mcp/server.json": {Data: []byte("{\"version\": \"0.1.0-alpha.21\", \"identifier\": \"ghcr.io/stokaro/unswell-mcp:0.1.0-alpha.21\"}\n")},
 		"CHANGELOG.md":    {Data: []byte("# Changelog\n\n## 0.1.0-alpha.21\n\n## 0.1.0-alpha.20\n")},

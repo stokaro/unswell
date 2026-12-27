@@ -75,6 +75,5 @@ repeating.
 
 Stable-rule precision, a qualified probability model, and final product
 acceptance are outside what this record establishes; those requirements remain
-in the [roadmap](roadmap.md). Race detection, active fuzzing, and coverage
-collection for ongoing alpha development remain deferred to final task
-[#123](https://github.com/stokaro/unswell/issues/123).
+in the [roadmap](roadmap.md). [Final validation](validation.md) covers the later
+development tree.

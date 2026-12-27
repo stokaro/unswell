@@ -293,19 +293,19 @@ func checkWorkflow(tree fs.FS, name string) error {
 		}
 	}
 	if name == ".github/workflows/ci.yml" {
-		return checkCICoverage(string(data))
+		return checkCICoverage(tree, data)
 	}
 	return nil
 }
 
-func checkCICoverage(workflow string) error {
+func checkCICoverage(tree fs.FS, data []byte) error {
 	for _, required := range []string{
 		"ubuntu-latest", "macos-latest", "windows-latest", "GOTOOLCHAIN: local",
-		"go-version-file: go.mod", "scripts/modules.sh test", "make check",
+		"go-version-file: go.mod", "scripts/modules.sh test",
 	} {
-		if !strings.Contains(workflow, required) {
+		if !strings.Contains(string(data), required) {
 			return fmt.Errorf("missing CI coverage: %s", required)
 		}
 	}
-	return nil
+	return checkValidation(tree, data)
 }

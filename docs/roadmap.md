@@ -164,11 +164,11 @@ wording, from a small network inside the binary. Open after it: pages that a mod
 only edited, a reading that names the sentences it hears, and human pages from
 outside PyPI that no measurement has read.
 
-During alpha implementation, race detection, active fuzzing, and coverage are deferred.
-Their tests and commands remain available. #123 is on hold and may start only on
-an explicit maintainer request, after the other implementation tasks have a
-recorded disposition. It restores these CI checks and fixes discovered issues.
-An earlier audit must keep this final validation outstanding.
+The maintainer started #123 after the implementation review. The two
+remaining research tasks (#22 and #25) are on hold for human labels.
+[Final validation](validation.md) records the checks and links to the
+merged revision's results.
+
 Alpha API compatibility with previous releases is not required; current schemas,
 consumer tests, and the public package ledger remain maintained.
 
@@ -218,7 +218,7 @@ consumer tests, and the public package ledger remain maintained.
 | [#29](https://github.com/stokaro/unswell/issues/29) | Stage 4: verify SARIF consumers and reproducible release artifacts |
 | [#30](https://github.com/stokaro/unswell/issues/30) | Stage 4: close the product documentation and acceptance audit |
 | [#154](https://github.com/stokaro/unswell/issues/154) | Research: collect empirical evidence for LLM-associated patterns in technical English (complete, stages A–E) |
-| [#123](https://github.com/stokaro/unswell/issues/123) | Final task: restore race detection, active fuzzing, and coverage; fix findings and record acceptance evidence |
+| [#123](https://github.com/stokaro/unswell/issues/123) | [Final validation](validation.md) of all runtime and consumer modules |
 
 ## Next stage: diagnostics on real texts
 
@@ -361,9 +361,8 @@ experiments is reported as a completed benchmark.
   reproduce byte for byte across hosts with a pinned compiler; see
   [reproducible builds](reproducible-builds.md).
 - Complete the full documentation set, model/data notices and release inventory.
-- Finally, after an explicit maintainer request starts #123, restore race
-  detection, active fuzzing, and coverage in CI, fix findings, and retain passing
-  evidence for the merged commit.
+- Keep race detection, active fuzzing and statement coverage in CI. Record
+  the merged commit and terminal results on #123.
 
 Additional filler/hype signals and repeated rhetorical patterns are available as
 [opt-in experiments](editorial-patterns.md); their corpus qualification remains open.

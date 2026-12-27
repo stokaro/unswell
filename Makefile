@@ -1,13 +1,13 @@
 SHELL := /bin/bash
 
-.PHONY: check test race fuzz lint lint-shell tidy policy build build-mcp release fmt schema dogfood dogfood-mcp
+.PHONY: check test race fuzz cover check-policy lint lint-shell tidy policy build build-mcp release fmt schema dogfood dogfood-mcp
 .PHONY: check-registry check-mirror-policy check-sbom-policy check-research-cost research-cost check-module-size
 .PHONY: check-contextual-admission check-external-controls check-current-baseline check-current-editorial-review check-current-editorial-delta check-current-editorial-reconciliation check-instruction-operand-guard
 .PHONY: check-source-review-contract check-source-bound-disposition-pilot check-paired-source-necessity check-complementary-semantic-pilot
 .PHONY: check-unit-relation-pilot check-source-role-rescue check-source-role-selector check-structured-admission check-source-context-admission check-joint-coverage-triage check-explicit-proposition-nli check-evidence-aligned-pairs check-doc-function-sources check-assistant-panel-corpus check-human-reference check-style-guide-text check-revision-check check-sentence-check check-changed-sentences check-left-out-words check-page-habits check-revision-pilots check-two-results check-late-denial check-tetra-rules check-wording-network check-research-report
 .PHONY: check-ape-screen check-dual-gate-triage check-dual-gate-feasibility check-length-triage-audit check-scoped-degree check-quality-claim-screen check-hope-framing-screen check-contextual-unit-slices check-span-example-screen check-aiwritingeffect-screen check-arb-transfer check-heterogeneous-spans-transfer check-gen-edit-transfer check-interpretable-ensemble check-counterfactual-admission check-evidence-flip-pilot check-real-source-transfer check-rubric-transfer check-operator-triage check-source-function-pilot check-exhaustive-inventory-pilot
 
-check: policy tidy test lint lint-shell check-mirror-policy check-sbom-policy check-module-size schema dogfood-mcp check-performance check-research-cost check-reproducible check-contextual-admission check-source-review-contract check-external-controls check-current-baseline check-current-editorial-review check-current-editorial-delta check-current-editorial-reconciliation check-instruction-operand-guard check-ape-screen check-dual-gate-triage check-dual-gate-feasibility check-length-triage-audit check-scoped-degree check-quality-claim-screen check-hope-framing-screen check-contextual-unit-slices check-span-example-screen check-aiwritingeffect-screen check-arb-transfer check-heterogeneous-spans-transfer check-gen-edit-transfer check-gen-technical-transfer check-interpretable-ensemble check-counterfactual-admission check-evidence-flip-pilot check-real-source-transfer check-rubric-transfer check-operator-triage check-source-function-pilot check-exhaustive-inventory-pilot check-source-bound-disposition-pilot check-paired-source-necessity check-complementary-semantic-pilot check-unit-relation-pilot check-source-role-rescue check-source-role-selector check-structured-admission check-source-context-admission check-joint-coverage-triage check-explicit-proposition-nli check-evidence-aligned-pairs check-doc-function-sources check-assistant-panel-corpus check-human-reference check-style-guide-text check-revision-check check-sentence-check check-changed-sentences check-left-out-words check-page-habits check-revision-pilots check-two-results check-late-denial check-tetra-rules check-wording-network check-research-report
+check: check-policy tidy cover lint lint-shell check-mirror-policy check-sbom-policy check-module-size schema dogfood-mcp check-performance check-research-cost check-reproducible check-contextual-admission check-source-review-contract check-external-controls check-current-baseline check-current-editorial-review check-current-editorial-delta check-current-editorial-reconciliation check-instruction-operand-guard check-ape-screen check-dual-gate-triage check-dual-gate-feasibility check-length-triage-audit check-scoped-degree check-quality-claim-screen check-hope-framing-screen check-contextual-unit-slices check-span-example-screen check-aiwritingeffect-screen check-arb-transfer check-heterogeneous-spans-transfer check-gen-edit-transfer check-gen-technical-transfer check-interpretable-ensemble check-counterfactual-admission check-evidence-flip-pilot check-real-source-transfer check-rubric-transfer check-operator-triage check-source-function-pilot check-exhaustive-inventory-pilot check-source-bound-disposition-pilot check-paired-source-necessity check-complementary-semantic-pilot check-unit-relation-pilot check-source-role-rescue check-source-role-selector check-structured-admission check-source-context-admission check-joint-coverage-triage check-explicit-proposition-nli check-evidence-aligned-pairs check-doc-function-sources check-assistant-panel-corpus check-human-reference check-style-guide-text check-revision-check check-sentence-check check-changed-sentences check-left-out-words check-page-habits check-revision-pilots check-two-results check-late-denial check-tetra-rules check-wording-network check-research-report
 
 check-assistant-panel-corpus:
 	python3 -B research/corpus/2026-11-11-assistant-panel/verify_record.py
@@ -308,24 +308,14 @@ check-registry:
 test:
 	bash scripts/modules.sh test
 
-# Retained for final validation (#123); deferred from routine alpha development.
 race:
-	bash scripts/modules.sh test -race
+	bash scripts/modules.sh test -race -timeout 60m
 
 fuzz:
-	go test ./feature -run '^$$' -fuzz '^FuzzLexicalKey$$' -fuzztime 10s -parallel 2
-	cd research/annotation && go test ./llmdet -run '^$$' -fuzz '^FuzzLoadNumericalPack$$' -fuzztime 10s -parallel 2
-	cd research/annotation && go test ./corpus -run '^$$' -fuzz '^FuzzLoadManifest$$' -fuzztime 10s -parallel 2
-	cd research/annotation && go test ./corpus -run '^$$' -fuzz '^FuzzLoadArtifact$$' -fuzztime 10s -parallel 2
-	cd research/annotation && go test . -run '^$$' -fuzz FuzzLoad -fuzztime 10s -parallel 2
-	go test ./nlp -run '^$$' -fuzz FuzzDependencyTree -fuzztime 10s -parallel 2
-	go test ./nlp -run '^$$' -fuzz FuzzPrepareUnits -fuzztime 10s -parallel 2
-	go test ./baseline -run '^$$' -fuzz FuzzLoad -fuzztime 10s -parallel 2
-	go test ./extract -run '^$$' -fuzz Fuzz -fuzztime 10s -parallel 2
-	go test ./report -run '^$$' -fuzz Fuzz -fuzztime 10s -parallel 2
-	go test ./config -run '^$$' -fuzz Fuzz -fuzztime 10s -parallel 2
-	go test ./ruleset -run '^$$' -fuzz FuzzLoad -fuzztime 10s -parallel 2
-	go test ./internal/suppress -run '^$$' -fuzz FuzzDirectives -fuzztime 10s -parallel 2
+	python3 -B scripts/validate_modules.py fuzz
+
+cover:
+	python3 -B scripts/validate_modules.py cover
 
 lint:
 	bash scripts/lint.sh
@@ -337,9 +327,12 @@ lint-shell:
 tidy:
 	bash scripts/modules.sh tidy -diff
 
-policy:
-	go run ./cmd/repocheck
+policy: check-policy
 	go test ./internal/repopolicy
+
+check-policy:
+	go run ./cmd/repocheck
+	python3 -B -m unittest -q scripts.test_validate_modules
 
 schema:
 	@temporary=$$(mktemp); trap 'rm -f "$$temporary"' EXIT; go run ./cmd/genschema > "$$temporary" && cmp report/schema.json "$$temporary"

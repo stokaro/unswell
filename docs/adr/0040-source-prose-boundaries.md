@@ -36,4 +36,4 @@ changing a stored hash. Report schemas and the NLP pipeline remain shared.
 
 Acceptance includes blackbox extraction tests, root CLI golden cases, original
 Ptah source replay, configuration rejection tests, and the existing repository
-checks. Race, active fuzzing, and coverage remain deferred to #123.
+checks. The deferral in effect at the time ended with [#123](../validation.md).
