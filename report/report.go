@@ -184,7 +184,8 @@ func text(writer io.Writer, result unswell.RunResult, options Options) error {
 	for _, abstention := range result.Abstentions {
 		fmt.Fprintf(&output, "  abstained: %s: %s\n", terminal(abstention.Path), terminal(abstentionMessage(abstention)))
 	}
-	for _, line := range slices.Concat(auditLines(result), featureLines(result), aiSoundingLines(result), styleMarkerLines(result)) {
+	for _, line := range slices.Concat(auditLines(result), featureLines(result), aiSoundingLines(result),
+		wordingLines(result), styleMarkerLines(result)) {
 		fmt.Fprintf(&output, "%s\n", terminal(line))
 	}
 	writeModelLines(&output, result, terminal, "Revision probability: unavailable (no calibrated alpha model).\n",
@@ -234,7 +235,8 @@ func markdown(writer io.Writer, result unswell.RunResult, options Options) error
 	for _, abstention := range result.Abstentions {
 		fmt.Fprintf(&output, "\n- Abstained: %s — %s\n", markdownEscape(abstention.Path), markdownEscape(abstentionMessage(abstention)))
 	}
-	for _, line := range slices.Concat(auditLines(result), featureLines(result), aiSoundingLines(result), styleMarkerLines(result)) {
+	for _, line := range slices.Concat(auditLines(result), featureLines(result), aiSoundingLines(result),
+		wordingLines(result), styleMarkerLines(result)) {
 		fmt.Fprintf(&output, "\n%s\n", markdownEscape(line))
 	}
 	writeModelLines(&output, result, markdownEscape, "\nRevision probability: unavailable; this alpha has no calibrated model.\n",

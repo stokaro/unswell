@@ -1018,6 +1018,15 @@
         },
         "status": {
           "type": "string"
+        },
+        "wording_highlights": {
+          "items": {
+            "$ref": "#/$defs/unswell.WordingHighlight"
+          },
+          "type": [
+            "array",
+            "null"
+          ]
         }
       },
       "required": [
@@ -2451,6 +2460,26 @@
         "scope",
         "unit_id",
         "span"
+      ],
+      "type": "object"
+    },
+    "unswell.WordingHighlight": {
+      "additionalProperties": false,
+      "properties": {
+        "message": {
+          "type": "string"
+        },
+        "phrase": {
+          "$ref": "#/$defs/unswell.Location"
+        },
+        "sentence": {
+          "$ref": "#/$defs/document.Span"
+        }
+      },
+      "required": [
+        "phrase",
+        "sentence",
+        "message"
       ],
       "type": "object"
     }

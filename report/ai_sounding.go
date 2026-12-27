@@ -186,8 +186,7 @@ func aiAdviceLines(measured []unswell.DocumentResult) []string {
 			"Do not add an em dash anywhere: an em dash is one of the marks that this report counts.")
 	}
 	if wording {
-		lines = append(lines, "The wording reading looks at the whole page and names no place. Read the page aloud and rewrite what you "+
-			"would not say to a colleague.")
+		lines = append(lines, "Wording describes the page. A highlighted phrase is a place to review, not an instruction to rewrite.")
 	}
 	return lines
 }

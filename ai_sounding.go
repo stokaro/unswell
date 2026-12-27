@@ -11,6 +11,7 @@ import (
 
 	"github.com/stokaro/unswell/document"
 	"github.com/stokaro/unswell/internal/glyph"
+	"github.com/stokaro/unswell/internal/wording"
 	"github.com/stokaro/unswell/nlp"
 )
 
@@ -39,6 +40,9 @@ type AISounding struct {
 	// assistant can go to each one. A page with more than 200 marks lists the
 	// first 200; Signals keep the full counts.
 	Marks []AIMark `json:"marks,omitempty"`
+	// WordingHighlights locate evidence for the wording reading. They are
+	// review prompts, separate from counted marks and automatic fixes.
+	WordingHighlights []WordingHighlight `json:"wording_highlights,omitempty"`
 }
 
 // AIReadings are the readings of a page, each 0 to 100. Marks reads the
@@ -46,7 +50,7 @@ type AISounding struct {
 // text. Rhythm reads the runs of sentences that look alike, which is what
 // remains in a page that a model wrote under a style guide. Wording is the
 // output of a small network over the frequent words and the parts of speech of
-// the page; it has no marks, so it names no place to change.
+// the page. WordingHighlights point into this reading.
 type AIReadings struct {
 	Marks  int `json:"marks"`
 	Rhythm int `json:"rhythm"`
@@ -306,19 +310,28 @@ func (e *Engine) indexPage(ctx context.Context, result *RunResult, doc document.
 	if len(result.Documents) == 0 || (doc.Format != document.Markdown && doc.Format != document.MDX) {
 		return nil
 	}
-	logit, err := e.wordingLogit(ctx, doc)
+	reading, err := e.readWording(ctx, &doc)
 	if err != nil {
 		return err
 	}
-	result.Documents[0].AISounding = aiSounding(doc, logit)
+	var logit *float64
+	if reading != nil {
+		logit = &reading.Logit
+	}
+	index := aiSounding(doc, logit)
+	result.Documents[0].AISounding = index
+	if reading != nil && index.Reading(AIReadingWording) >= aiSoundingElevatedAt {
+		index.WordingHighlights, err = wordingHighlights(&doc, reading)
+		return err
+	}
 	return nil
 }
 
-// wordingLogit gives the output of the wording network, or nil where there is
+// readWording gives the output of the wording network, or nil where there is
 // none. The network reads part-of-speech tags. When no enabled rule or feature
 // asked for them, the page is tagged here for the network alone, so that its
 // index does not depend on the rules and no rule sees a tag it did not ask for.
-func (e *Engine) wordingLogit(ctx context.Context, doc document.Document) (*float64, error) {
+func (e *Engine) readWording(ctx context.Context, doc *document.Document) (*wording.Reading, error) {
 	if doc.Words < aiSoundingMinWords || !slices.Contains(e.nlp.Identity().Capabilities, nlp.POS) {
 		return nil, nil
 	}
@@ -336,11 +349,11 @@ func (e *Engine) wordingLogit(ctx context.Context, doc document.Document) (*floa
 			block.Sentences = sentences
 		}
 	}
-	logit, ok := e.wording.Score(doc)
+	reading, ok := e.wording.Read(*doc)
 	if !ok {
 		return nil, nil
 	}
-	return &logit, nil
+	return &reading, nil
 }
 
 // AILevel returns the level of an index, or of one of its readings.

@@ -116,8 +116,7 @@ func TestTextReportListsTheRunsOfSentences(t *testing.T) {
 		"  guide.md:3:1: 16 sentences in a row open with their subject; open one of them with its condition, its time, or its reason\n"+
 		"A run of sentences has no replacement that a command can make. Rewrite one or two of its sentences, and keep what they say.\n"+
 		"Do not add an em dash anywhere: an em dash is one of the marks that this report counts.\n"+
-		"The wording reading looks at the whole page and names no place. Read the page aloud and rewrite "+
-		"what you would not say to a colleague.\n"+
+		"Wording describes the page. A highlighted phrase is a place to review, not an instruction to rewrite.\n"+
 		"The index is the highest of three readings")
 	c.Assert(text, qt.Not(qt.Contains), "unswell fix --write")
 
