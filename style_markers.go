@@ -42,9 +42,10 @@ var (
 )
 
 type markerScan struct {
-	doc   *document.Document
-	found []StyleMarker
-	err   error
+	doc        *document.Document
+	found      []StyleMarker
+	err        error
+	transition transitionWindow
 }
 
 func collectStyleMarkers(ctx context.Context, doc *document.Document, out *DocumentResult) error {
@@ -57,10 +58,11 @@ func collectStyleMarkers(ctx context.Context, doc *document.Document, out *Docum
 			return err
 		}
 		block := &doc.Blocks[i]
+		paragraph := scan.beginParagraph(i)
 		if block.Excluded || block.Words == 0 {
 			continue
 		}
-		scan.block(block, i == 0, i == len(doc.Blocks)-1)
+		scan.block(block, i == 0, i == len(doc.Blocks)-1, paragraph)
 		if scan.err != nil {
 			return scan.err
 		}
@@ -93,26 +95,33 @@ func (s *markerScan) add(kind, message string, spans []document.Span) {
 	s.found = append(s.found, StyleMarker{Kind: kind, Message: message, Location: loc})
 }
 
-func (s *markerScan) block(b *document.Block, first, last bool) {
+func (s *markerScan) block(b *document.Block, first, last, paragraph bool) {
 	switch b.Kind {
 	case "list-item":
 		s.labels(b)
 	case "paragraph", "heading":
-		var window articleWindow
-		for i, sentence := range b.Sentences {
-			if s.full() {
-				break
-			}
-			if len(sentence.Tokens) == 0 {
-				continue
-			}
-			start, end := sentence.Tokens[0].Start, sentence.Tokens[len(sentence.Tokens)-1].End
-			if !(document.Span{Start: start, End: end}).Valid(len(b.Text)) {
-				continue
-			}
-			s.prefix(b, start, end, first && i == 0, last && i >= len(b.Sentences)-2)
-			s.modifiers(sentence)
-			s.article(b, &window, sentence.Tokens)
+		s.sentences(b, first, last, paragraph)
+	}
+}
+
+func (s *markerScan) sentences(b *document.Block, first, last, paragraph bool) {
+	var window articleWindow
+	for i, sentence := range b.Sentences {
+		if s.full() {
+			break
+		}
+		if len(sentence.Tokens) == 0 {
+			continue
+		}
+		start, end := sentence.Tokens[0].Start, sentence.Tokens[len(sentence.Tokens)-1].End
+		if !(document.Span{Start: start, End: end}).Valid(len(b.Text)) {
+			continue
+		}
+		s.prefix(b, start, end, first && i == 0, last && i >= len(b.Sentences)-2)
+		s.modifiers(sentence)
+		s.article(b, &window, sentence.Tokens)
+		if paragraph {
+			s.articleSentence(b, start, end, sentence.Tokens)
 		}
 	}
 }
