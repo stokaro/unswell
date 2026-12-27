@@ -1,0 +1,18 @@
+name: Article comparison
+on:
+  push:
+    branches: [codex/article-transitions]
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Check frozen news sample
+        run: |
+          curl -fsSL --retry 2 https://codeload.github.com/vivek3141/ghostbuster-data/tar.gz/86ebd72590556a81622986fab736ab9227a948af -o "$RUNNER_TEMP/ghost.tar.gz"
+          python3 -B research/origin/runs/2026-12-27-article-transitions/discover.py "$RUNNER_TEMP/ghost.tar.gz"
