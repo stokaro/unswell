@@ -14,9 +14,8 @@ from experiment import draw
 from followup import inputs as remaining_inputs
 from followup import pick as prior_draw
 from paragraphs import corpus
+from sources import sources
 from summarize import groups as task_groups
-
-from sources import load
 
 __all__ = [
     "CONTRAST",
@@ -76,9 +75,13 @@ def inputs(root, cache):
         item = {k: p[k] for k in ("id", "url", "sha256", "part")}
         yield item, corpus.source(root, p), p, seen.get(p["id"], set())
     n = len(pages)
-    for r, data in load(cache):
+    for r, data in sources():
         if r["arm"] == "ptah":
             continue
+        if data is None:
+            data = (cache / r["sha256"]).read_bytes()
+        if corpus.sha(data) != r["sha256"]:
+            raise ValueError(r["url"])
         part = "task" if "model" in r else "external"
         if part == "external" and r["sha256"] in old:
             part = "prior"

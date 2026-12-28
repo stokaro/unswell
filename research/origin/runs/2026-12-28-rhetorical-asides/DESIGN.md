@@ -34,7 +34,7 @@ outside the earlier contrast review. Keep these samples separate.
 Read the five reserved Ptah pages without filtering for any pattern.
 Record all eligible sentences there, including ones no search retrieves.
 
-Codex, an AI assistant, will review the prose in context. Hide scores,
+What would an editor change? Codex, an AI assistant, will review the prose in context. Hide scores,
 selection and existing findings until decisions are frozen. The words
 can reveal the selection. Credit a deletion or a shorter clause only if
 the removed part adds no fact, example, scope, transition needed to
