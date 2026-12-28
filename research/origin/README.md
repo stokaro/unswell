@@ -49,6 +49,11 @@ written by a tool.
 
 ## Runs
 
+The [contextual contrast study](runs/2026-12-28-contextual-contrasts/README.md)
+checks whether nearby words help an editor find a redundant comparison.
+The focused screen found seven of 26 proposed cuts. The existing opt-in
+rule found eleven. The report links to twelve proposed edits on Ptah.
+
 The [wording highlight study](runs/2026-12-27-wording-highlights/README.md)
 compares two ways to select passages for review. On seven Ptah guides,
 wording highlights and the longest sentences each found four of 17 proposed

@@ -1,0 +1,120 @@
+key	decision	reason	repair
+01-800	cut	The preceding description names both the developer audience and the missing end-user features.	End the sentence after “developer tools”.
+02-3396	keep	The test excludes data access and other role types. The earlier warning only covers the grant.	""
+02-7573	keep	Existing installations must avoid a duplicate configuration.	""
+03-14785	keep	The stable endpoint is a concrete compatibility boundary for this task.	""
+03-19078	keep	This task has its own version constraint. Retain the unsupported endpoint.	""
+03-22104	cut	The preceding sentence explicitly excludes Android work profiles. The next sentence names the personal profile twice.	Keep the exclusion and end the next sentence after “in that profile”.
+03-24604	keep	Retain the version identifier for readers implementing this task separately.	""
+04-3299	keep	Class-wide approval would have different consequences for database access.	""
+05-969	keep	The Functions pivot warns against the language sleep and delay APIs.	""
+05-1258	keep	The SDK pivot needs the same warning because readers can see it independently.	""
+06-8166	keep	The denied permission explains why a second role may be required.	""
+07-3766	keep	Both HTTP codes explain what a missing key looks like under restricted permissions.	""
+07-6299	keep	Classifying a failed proxy as configuration explains why the outage exception does not apply.	""
+07-6369	cut	The list already identifies a failed proxy as ending the read. The new reason matters but the backup outcome repeats that rule.	Keep the classification and end the sentence after “fails the pull”.
+08-646	keep	The individual assignment is the workflow whose administrative cost changes.	""
+08-1074	keep	The example identifies the administrator and the role previously assigned per person.	""
+09-770	keep	Agent identities may coexist with user accounts. The parenthesis matters.	""
+09-1117	keep	The token subject and the policy target are different decisions when the agent has both identities.	""
+10-2397	cut	The preceding sentence names the two UI actions now available in the package. Programmatic execution already supplies the alternative to clicking them.	Replace the second sentence with “You can trigger both actions programmatically.”
+10-7509	keep	The existing branch identifies the exact release input to replace.	""
+11-3161	keep	This release note tells users that failures were previously silent.	""
+11-6443	keep	The prior syntax explains why users must update their mappings.	""
+11-6625	keep	The old accepted input explains what changed for this independent option.	""
+11-9937	keep	A change in how completions are produced is relevant to the release history.	""
+11-12496	keep	The old default explains the effect on users who do nothing.	""
+12-1736	keep	Two manifests have different jobs. The excluded one identifies the wrong file.	""
+12-12667	keep	The question asks about support for a particular kind of agent. Retain the direct comparison.	""
+13-38957	keep	Rounding and flooring yield different numbers.	""
+13-39325	keep	Migration depends on knowing the old return value.	""
+13-39681	keep	Reference sharing is the behavior that changes for the supplied Date.	""
+13-44628	keep	The function names the API that the reader must migrate away from.	""
+14-2433	cut	The preceding sentence already introduces automatic paging. The reader expectation concerns large files and survives without the terminal metaphor.	Use “Users expect large files to be paged automatically.”
+14-2994	keep	The working directory is a different basis for resolving Git context.	""
+15-7338	keep	The default orientation tells readers when a layout change is needed.	""
+15-19931	keep	Non-file input explains the risk of setting a global preview command.	""
+15-20534	keep	The default search command identifies which stage to replace.	""
+16-3513	keep	The instruction directs support traffic away from the issue tracker. Intended topics alone leave this ambiguous.	""
+17-1159	cut	The adjacent warning already names the unstable branch. Keep the stable source and the branch warning together.	After the warning write “For stable binaries, use [releases][github-release].”
+18-1620	keep	The state machine distinguishes run status from phase.	""
+18-3252	keep	A reader can reasonably treat a phase as current state. The explicit denial resolves that ambiguity.	""
+18-3402	keep	The two concrete phase identifiers show the outcome of running catchup again.	""
+19-1166	cut	The warning names the branch immediately before the instruction. The recommendation can refer only to the release source.	Keep the warning and write “Use [releases][github-release] to obtain stable binaries.”
+19-6867	keep	The disclosure policy must name both prohibited public channels.	""
+20-2386	cut	The preceding sentence explicitly rules out nested objects for this case. Preserve the dotted alias example.	End the sentence after “as keys with dots”.
+20-4158	keep	The heading promises matching output. The sentence specifies which clause the subquery replaces.	""
+21-1104	cut	Reading the reported version already rules out guessing. The preceding warning explains why it can change.	Write “Read the reported version.”
+21-2819	keep	Scripts need to know whether a summary line exists in the structured output.	""
+21-3740	cut	One question already excludes submitting each pasted line separately.	End the sentence after “keeps its line breaks”.
+21-3953	keep	There are two display modes during and after streaming. The timing distinction separates them.	""
+21-4841	keep	Explicit refusal to infer approval is an important consent guarantee.	""
+22-1888	cut	Both the common grammar and its consequence have already been stated. Two spellings adds no condition.	End the sentence after “the same way”.
+22-6444	keep	Refusal and an empty successful result have different consequences for release checks.	""
+22-6709	keep	Read-only access does not imply a single-database scope. Preserve the qualification.	""
+23-34738	keep	The product distinguishes action providers and packages that can be installed separately.	""
+24-40196	keep	The old rounding operation documents a numeric behavior change.	""
+24-40575	keep	An existing caller needs to know what the old return value contained.	""
+24-40947	keep	This records the change from aliasing to copying.	""
+24-45996	keep	The replaced customization function identifies the old API.	""
+25-5905	keep	The cloud resource scope explains why signing in locally does not apply the policy.	""
+25-6344	cut	The paragraph already contrasts the two times and immediately names the field for the sign-in itself.	End the definition of TimeGenerated after “Log Analytics”. Keep the CreatedDateTime sentence.
+25-6565	keep	Risk detection introduces a third time, distinct from both ingestion and sign-in.	""
+26-1929	keep	The precise unsupported target matters for an edition conversion even after “only”.	""
+26-2179	keep	The blocked same-edition path is surprising. Keep the exact edition name.	""
+27-2615	keep	This first statement establishes that the saved plan has a reporting role.	""
+27-2815	cut	The previous sentence already distinguishes reporting from gating. The threshold exception is the new information.	End the sentence after “asks for a threshold”. Retain the environment variable and the exit-code condition.
+27-3279	keep	Deleting the alternative would obscure that the implementation never infers its input.	""
+27-20624	keep	Category and engine are separate dimensions for looking up rules.	""
+27-34174	keep	Treating SELECT as a new statement would produce a different parse result.	""
+27-63631	keep	Readers need to distinguish the provider and Ptah as owners of the check.	""
+27-77085	keep	The reference is explicitly a selection. Retain the limit on its coverage.	""
+27-77248	keep	Behavioral parity goes beyond the separate issue of coverage of the documented list.	""
+28-1560	keep	The location of the synchronized folder distinguishes two calendar models.	""
+28-4320	keep	The qualification limits the scope of the linked remedy.	""
+29-1113	keep	The summary identifies the two possible sources of unexpected traffic.	""
+29-1457	cut	The cause section explicitly rules out the load balancer just before the instruction. Retain the uncertainty about the source.	Write “To check whether the traffic comes from Azure infrastructure services, conduct a network trace.”
+30-5765	keep	This statement defines the difference between the sender and the desired reply destination.	""
+30-6165	cut	The preceding requirement has already distinguished the two recipients. The example supplies the actual addresses.	Keep both configured addresses and end the reply example after “the database administrator”.
+30-6851	keep	The wrong credential domains are an explicit configuration boundary.	""
+31-7752	keep	The missing response packet is an observable symptom in the trace.	""
+32-2497	cut	The immediately preceding sentence states the identical submission and update schedule. The next paragraph supplies implementation instructions.	Replace the two sentences with “Create a fact retriever that submits each fact once and updates it in memory only when necessary.”
+33-2300	cut	The imperative already tells the reader to measure the cost. The alternative names no measurement method.	Use “Measure the write cost.”
+34-3481	keep	The option replaces text output. It does not append another document.	""
+35-2396	cut	The paragraph already states that a refusal stops the batch and that there is no backoff. Preserve the recovery steps.	End the conditional instruction after “in sessions”.
+35-2793	keep	Two neighboring fields have different units, with billing implications.	""
+35-3034	keep	Zero and missing usage have different billing meanings.	""
+35-3995	cut	The preceding sentence explicitly says there is no default. Keep the rejection behavior and explain the risk directly.	End the requirement after “before any verb does work”. Begin the next sentence with “A silently truncated document” and retain its consequences.
+35-4410	keep	Readers must know that the example cannot replace a complete configuration block.	""
+36-2947	keep	Emission as workers finish explains the ordering mechanism beyond the cost of sorting.	""
+36-3301	cut	The preceding description covers compressed input and explicitly excludes archives. The summary repeats that boundary.	Remove the summary sentence. Keep the supported formats and the tar.gz exception.
+36-11759	keep	The caveat distinguishes a hypothesis from an established engine limitation.	""
+36-16929	keep	The scope of a benchmark guarantee matters even if other designs may differ.	""
+36-17926	keep	Missing file results are the visible symptom that motivates the wrapper.	""
+36-22909	cut	The preceding examples already identify when each tool is sufficient. The universal claim adds no decision criterion.	End the sentence after “the required behavior”.
+37-224	keep	The timing and size of the original transfer explain the benefit of lazy pulling.	""
+38-33991	keep	The two switches identify the exact command substitution.	""
+38-34268	keep	A total and a delta would change the size of the cluster differently.	""
+38-35180	keep	A profile count and a pool count have different scopes.	""
+38-35249	keep	The operation excludes auto scaling, creation and deletion. All three restrictions matter.	""
+38-37160	keep	The reader must avoid a competing operation on the member.	""
+38-38639	keep	The warning against repeated retries limits the recovery procedure.	""
+39-629	keep	The sentence explicitly limits policy coverage across Graph endpoints.	""
+39-766	keep	Supported targets and built-in policies are different inventories.	""
+40-4228	cut	The previous sentence assigns questions to the forum and the verb “reserved” limits the tracker to two categories.	End the sentence after “feature requests”. Keep the forum instruction.
+41-729	keep	The Go restriction could otherwise be read as a product-wide limitation.	""
+41-1133	cut	The binary provides the exact platform-specific line. The aside about the page guessing adds no instruction.	Delete “rather than this page guessing” and keep the help command and platform details.
+41-1329	keep	Shell changes and Ptah releases are different reasons to refresh the instructions.	""
+42-1347	cut	The output and the checkpoint clause both state that the committed batches survive.	End the sentence after “from its checkpoint”.
+42-1408	keep	Rate limiting and outage call for different remedies.	""
+43-3329	keep	The tracker scope alone leaves room for doubt about support requests. Keep the explicit routing instruction.	""
+44-1259	keep	Knowing readers can skip the full tutorial is useful when recovering the setup.	""
+44-3847	keep	The two paths locate the drift in different artifacts.	""
+44-4084	keep	Automation must avoid parsing human-readable output.	""
+45-2873	keep	The local Graphviz version explains why the pinned renderer is required.	""
+45-6941	cut	The diagram is already described as correct and the byte difference as expected.	End the sentence after “the expected outcome”.
+45-7004	keep	The statement limits the reproducibility claim to the named environment.	""
+45-8027	uncertain	The visual marks are explicit but it is unclear whether readers still need the separate report for these details.	""
+45-10552	keep	The selected target and the dialect default can differ even if this rule gives the same answer today.	""
+45-10652	keep	The qualification states that unsupported checks cannot disappear silently.	""
+45-12409	cut	Calling the missing relationships a bug already rejects the rendered example. The immediately preceding acceptance criteria also require relationships.	End the sentence after “the visualization path”.
