@@ -3,6 +3,7 @@
 Freeze this protocol before scoring any closing sentences. The previous
 [sentence study](../2026-12-28-semantic-repetition/README.md) suggested
 looking for an opening claim, an explanation and a closing paraphrase.
+Would the paragraph lose anything if the closing sentence went away?
 A structural resemblance is only a reason to read the passage.
 
 ## Material
