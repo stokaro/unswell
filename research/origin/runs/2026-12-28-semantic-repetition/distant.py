@@ -24,6 +24,7 @@ def far_order(pages):
 
 def distant(page, raw, embed, nli):
     import numpy as np
+
     from inference import entail
 
     strings = {}
@@ -54,7 +55,13 @@ def distant(page, raw, embed, nli):
             if words > 0.30:
                 continue
             pool.append(
-                dict(id=page["id"], a=a, b=b, words=words, vector=float(scores[i]))
+                {
+                    "id": page["id"],
+                    "a": a,
+                    "b": b,
+                    "words": words,
+                    "vector": float(scores[i]),
+                }
             )
             if len(pool) == 6:
                 break

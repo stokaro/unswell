@@ -27,7 +27,9 @@ def main():
         parser.error("limit must be positive")
     path = args.file.resolve()
     raw = path.read_bytes()
-    doc = extract(args.binary, path.parent, dict(id=0, path=path.name, sha256=sha(raw)))
+    doc = extract(
+        args.binary, path.parent, {"id": 0, "path": path.name, "sha256": sha(raw)}
+    )
     if doc["status"] != "ok":
         parser.error("incomplete Unswell report")
     embed, nli = Model(args.models, "embed"), Model(args.models, "nli")

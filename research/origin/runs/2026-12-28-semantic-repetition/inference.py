@@ -3,8 +3,8 @@
 import argparse
 import gzip
 import json
-from pathlib import Path
 import sys
+from pathlib import Path
 
 import numpy as np
 import onnxruntime as ort

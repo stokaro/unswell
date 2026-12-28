@@ -2,6 +2,7 @@
 
 import argparse
 import gzip
+import itertools
 import json
 import re
 from pathlib import Path
@@ -71,7 +72,7 @@ def endings(page, raw, embed, nli):
     ss = page["sentences"]
     pool = []
     strings = {}
-    for s, t in zip(ss, ss[1:]):
+    for s, t in itertools.pairwise(ss):
         candidate = ending(raw, s, t)
         if candidate is None:
             continue
@@ -80,7 +81,7 @@ def endings(page, raw, embed, nli):
             continue
         strings[s["id"]] = a
         strings[t["id"]] = b
-        pool.append(dict(id=page["id"], a=s["id"], b=t["id"], words=words))
+        pool.append({"id": page["id"], "a": s["id"], "b": t["id"], "words": words})
     ids = sorted(strings)
     vectors = dict(zip(ids, embed.predict([strings[i] for i in ids]), strict=True))
     for p in pool:
