@@ -7,9 +7,9 @@ from itertools import product
 from pathlib import Path
 
 from omit import COMMON, guard, passage
+from outcomes import annotated, check, decisions, position
 from pages import HERE, OLD, corpus, inventory, paragraphs, table
 from ranking import RESULT, illustrate, key, order
-from recount import check
 
 DRAW = HERE / "pairs.json"
 
@@ -90,13 +90,26 @@ def shuffled(data):
     )
 
 
-def judgments(data):
+def judgments(data, pages=None):
+    if pages is None:
+        pages = paragraphs.read(RESULT)
     sources = [p for p, _ in inventory()]
     labels = table(HERE / "openings.tsv")
     for n, (r, d) in enumerate(zip(shuffled(data), labels, strict=True), 1):
         p = sources[r["page"]]
         s = check(n, r, d, p)
-        yield r, {**d, "url": p["url"] + "#L" + str(s["line"])}
+        yield {**r, "part": "pairs"}, annotated(pages, p, s, d)
+
+
+def all_reviews(pages, data):
+    used = set()
+    for r, d in [*decisions(pages), *judgments(data, pages)]:
+        if key(r) in used:
+            raise ValueError("duplicate review across draws")
+        if r["part"] == "pairs" and pages[r["page"]]["part"] != "dev":
+            raise ValueError("paired review outside development")
+        used.add(key(r))
+        yield r, d
 
 
 def report(data):
@@ -118,6 +131,16 @@ def report(data):
     for k, d in labels.items():
         if d["label"] == "cut":
             print(d["item"], d["url"], k)
+
+    rows = list(all_reviews(paragraphs.read(RESULT), data))
+    cuts = [r for r, d in rows if d["label"] == "cut"]
+    print("All sheets", len(rows), "pages", len({r["page"] for r, _ in rows}))
+    print("labels", Counter(d["label"] for _, d in rows))
+    print("cuts", Counter(map(position, cuts)), "pages", len({r["page"] for r in cuts}))
+    print(
+        "overlaps",
+        [(r["part"], d["item"], d["label"], d["old"]) for r, d in rows if d["old"]],
+    )
 
 
 def main():

@@ -1,6 +1,6 @@
 # A single cut at a time
 
-Read the [source split](DESIGN.md) first. Use the complete technical
+Which paragraphs qualify? Read the [source split](DESIGN.md) first. Use the complete technical
 report for each page. Accept paragraphs of two to eight contiguous
 sentences with aligned boundaries and only whitespace between them.
 Require sentence punctuation, two to 60 words per sentence and at most

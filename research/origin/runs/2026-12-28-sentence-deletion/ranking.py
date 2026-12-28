@@ -87,7 +87,7 @@ def spans(r, p):
 
 def illustrate(r, p, raw):
     ss, i = spans(r, p)
-    a, b = omission(raw, ss, i)
+    a, b = omission(ss, i)
     start, stop = ss[0]["a"], ss[-1]["b"]
     after = passage(raw, ss, i)
     if after != raw[start:a] + raw[b:stop]:
@@ -98,11 +98,15 @@ def illustrate(r, p, raw):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, required=True)
+    parser.add_argument("--sheet", choices=["review", "audit"], default="review")
     parser.add_argument("items", type=int, nargs="*")
     args = parser.parse_args()
     pages = paragraphs.read(RESULT)
     sources = [p for p, _ in inventory()]
-    for n, r in enumerate(review(pages), 1):
+    seq = (
+        r for r in review(pages) if (r["part"] == "audit") == (args.sheet == "audit")
+    )
+    for n, r in enumerate(seq, 1):
         if args.items and n not in args.items:
             continue
         p = sources[r["page"]]

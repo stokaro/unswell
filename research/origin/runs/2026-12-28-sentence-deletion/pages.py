@@ -12,6 +12,8 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 OLD = HERE.parent / "2026-12-28-rhetorical-asides"
 sys.path.insert(1, str(OLD))
+import itertools
+
 from material import paragraphs, partition, table
 from paragraphs import corpus
 
@@ -56,7 +58,7 @@ def inspect(binary, root, p, seen):
         if not target.is_file():
             raise RuntimeError(cp.stderr.decode()[-500:])
         out = json.loads(target.read_bytes())
-    result = dict(id=p["id"], part=p["part"], groups=[], findings=[])
+    result = {"id": p["id"], "part": p["part"], "groups": [], "findings": []}
     if p["status"] != "ok":
         if not (
             p["path"].endswith("/faq.md")
@@ -97,7 +99,7 @@ def eligible(raw, ss):
         return "size"
     if any(
         t["id"] != s["id"] + 1 or not raw[s["b"] : t["a"]].isspace()
-        for s, t in zip(ss, ss[1:])
+        for s, t in itertools.pairwise(ss)
     ):
         return "gap"
     a, b = ss[0]["a"], ss[-1]["b"]
@@ -131,7 +133,7 @@ def groups(raw, ss, spans, seen):
             status = "exposed"
         else:
             status = eligible(raw, seq)
-        yield dict(q=q, ids=ids, status=status)
+        yield {"q": q, "ids": ids, "status": status}
 
 
 def main():

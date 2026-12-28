@@ -1,6 +1,6 @@
 # Can the rest of a paragraph stand without one sentence?
 
-A useful suggestion must pass two tests. The remaining text must keep
+What makes a deletion useful? It must pass two tests. The remaining text must keep
 the facts a reader needs. It must also read coherently without any
 further edits. Test deletions at the beginning, in the middle and at
 the end. Keep every other sentence unchanged. Treat each proposed cut
