@@ -49,6 +49,11 @@ written by a tool.
 
 ## Runs
 
+The [semantic repetition study](runs/2026-12-28-semantic-repetition/README.md)
+compares word overlap, sentence vectors and textual entailment on Ptah.
+Of 219 pairs, the reviewer would cut four later sentences. Two more
+edits in the surrounding text motivated a test of paragraph endings.
+
 The [contextual contrast study](runs/2026-12-28-contextual-contrasts/README.md)
 checks whether nearby words help an editor find a redundant comparison.
 The focused screen found seven of 26 proposed cuts. The existing opt-in
