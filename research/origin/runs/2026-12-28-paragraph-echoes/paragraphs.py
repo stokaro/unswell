@@ -14,7 +14,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 OLD = HERE.parent / "2026-12-28-semantic-repetition"
-sys.path.insert(0, str(OLD))
+sys.path.insert(1, str(OLD))
 
 import corpus
 from endings import MOTIVATION, ending
