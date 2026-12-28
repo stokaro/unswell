@@ -192,7 +192,15 @@ def main():
                 describe(subset)
             if part == "confirm" and focus:
                 print("Sentences with no technical findings")
-                describe([z for z in subset if not z[1]["findings"]])
+                fresh = [z for z in subset if not z[1]["findings"]]
+                describe(fresh)
+                print(
+                    "Entire repair clear",
+                    sum(
+                        hit and r.get("extra", "none") == "none"
+                        for _, _, r, hit, _ in fresh
+                    ),
+                )
         if part == "audit":
             describe([z for z in rows if z[0]["part"] == part])
     for arm in ("generate", "polish", "disclosed"):

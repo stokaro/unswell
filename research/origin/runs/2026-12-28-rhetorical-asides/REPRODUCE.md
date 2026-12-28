@@ -22,6 +22,9 @@ the two closing Markdown emphasis bytes beyond the CLI sentence.
 The [dated amendments](amendments.tsv) extend repairs 5 and 69 into
 the next sentence. The recount uses the original intervals for overlap
 and the corrected decisions for the breakdown by operation.
+The last field in the amendment file records any extra overlap with
+technical findings in the following sentence as start, end and rule.
+The rescan checks those overlaps against the original CLI output.
 
 [Reminder results](prefix.gz) store a compressed JSON object with the
 prefilter denominator, all rescanned pages and qualifying suggestions.

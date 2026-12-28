@@ -7,7 +7,7 @@ from hashlib import sha256
 from pathlib import Path
 
 from asides import FAMILIES, locate
-from material import HERE, inputs, paragraphs
+from material import HERE, inputs, paragraphs, table
 
 RESULT = HERE / "results.gz"
 
@@ -91,6 +91,24 @@ def context(entry, raw):
     return text(raw[:a])[-190:], text(raw[a:b]), text(raw[b:])[:190]
 
 
+def check_repairs(pages, stage, bodies):
+    review = sheet(pages)
+    for r in table(HERE / "amendments.tsv"):
+        p, m = review[int(r["item"]) - 1]
+        a, b = int(r["start"]), int(r["end"])
+        body = bodies[p["id"]]
+        if a != m["a"] or not m["b"] < b <= len(body):
+            raise ValueError("amended interval")
+        body[a:b].decode()
+        extra = [
+            f"{x} {y} {rule}"
+            for x, y, rule in stage[p["id"]]["findings"]
+            if overlap(a, b, x, y) and not overlap(m["a"], m["b"], x, y)
+        ]
+        if (", ".join(extra) or "none") != r["extra"]:
+            raise ValueError("amended overlap")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("ptah", "cache", "stage"):
@@ -100,9 +118,8 @@ def main():
     args = parser.parse_args()
     pages = []
     bodies = []
-    for p, item in zip(
-        paragraphs.read(args.stage), inputs(args.ptah, args.cache), strict=True
-    ):
+    stage = paragraphs.read(args.stage)
+    for p, item in zip(stage, inputs(args.ptah, args.cache), strict=True):
         pages.append(measure(p, item))
         bodies.append(item[1])
     if args.write:
@@ -114,6 +131,7 @@ def main():
             f.write(gzip.compress(data, mtime=0))
     if pages != paragraphs.read(RESULT):
         raise ValueError("results changed")
+    check_repairs(pages, stage, bodies)
     if args.show:
         for i, entry in enumerate(sheet(pages), 1):
             left, t, right = context(entry, bodies[entry[0]["id"]])

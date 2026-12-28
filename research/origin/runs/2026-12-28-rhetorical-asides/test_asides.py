@@ -79,6 +79,10 @@ class Review(unittest.TestCase):
                     self.assertTrue(m["a"] <= m["lo"] < m["hi"] <= m["b"])
         rows = list(judgments(pages))
         self.assertEqual(len(rows), 276)
+        self.assertEqual(
+            [r["item"] for _, _, r, _, _ in rows if r.get("extra", "none") != "none"],
+            ["5"],
+        )
         fresh = [
             r
             for p, m, r, h, old in rows

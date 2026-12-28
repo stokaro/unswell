@@ -11,7 +11,8 @@ The second sentence tells the reader why and the command shows how.
 Unswell's technical profile left this passage alone.
 
 Across 125 Ptah pages, the new search found **18 edits on 16 pages**
-in sentences that had no technical finding. To get those edits an editor
+starting in sentences that had no technical finding. One edit extends
+two bytes into a highlight on the next sentence. To get those edits an editor
 would have to read **50 suggestions**. I would keep 31 and could not
 decide on one. On five pages I read separately from start to finish,
 the same search missed all five edits.
@@ -77,12 +78,15 @@ overlap does not imply the same explanation or repair.
 
 On December 28 I [corrected two repairs](amendments.tsv) after reading
 the edited paragraphs. The [original decisions](review.tsv) deleted
-the subjects of two pronouns. In the [registry guide](https://github.com/stokaro/ptah/blob/a6e583533fb1babae8a15c852d1b9ceded5c3823/docs/site/src/content/docs/operate/oci-registry.md#L42-L45)
+the antecedents of two pronouns. In the [registry guide](https://github.com/stokaro/ptah/blob/a6e583533fb1babae8a15c852d1b9ceded5c3823/docs/site/src/content/docs/operate/oci-registry.md#L42-L45)
 keep “The native Ptah workflow” as the subject of the next sentence.
 In the [lease example](https://github.com/stokaro/ptah/blob/a6e583533fb1babae8a15c852d1b9ceded5c3823/docs/site/src/content/docs/inference/reference/run-status-and-findings.md#L189-L192)
-start the next sentence with “When a lease is live.” Both changes
-still cover the cues. The count of new edits stays at 18. Excluding
-both borderline cases would leave **16 of 50**.
+start the next sentence with `When a lease is live,`. Both changes
+still cover the cues. Neither sentence had a finding. In the revision for
+item 5, the two letters of “It” touch a closing-denial finding in
+the following sentence. That leaves **17 edits entirely outside
+existing highlights**, or 16 if we discard both revised proposals.
+The table counts intersections in the original review sentences.
 
 What did the tighter filter lose? I sampled 12 of 590 other contrasts,
 12 of 78 other summaries and 12 of 13 other images. One cut survived,
