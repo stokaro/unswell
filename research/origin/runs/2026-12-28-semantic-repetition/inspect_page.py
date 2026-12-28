@@ -41,8 +41,9 @@ def main():
             page = distant(page, raw, embed, nli)
     locs = {s["id"]: s for s in doc["sentences"]}
     pairs = top(page["pool"], args.method, args.low, args.limit)
+    noun = "candidate" if len(pairs) == 1 else "candidates"
     print(
-        f"{len(pairs)} candidates for review. Check surrounding conditions before editing."
+        f"{len(pairs)} {noun} for review. Check surrounding conditions before editing."
     )
     for p in pairs:
         print(
