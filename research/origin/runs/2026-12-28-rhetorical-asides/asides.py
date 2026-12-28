@@ -101,4 +101,9 @@ def locate(raw, a, b, excluded):
             hits.append((not focused(t, family, m.end()), order, m.start(), m.end()))
     if hits:
         other, order, start, end = min(hits)
-        return dict(family=FAMILIES[order], focus=not other, lo=a + start, hi=a + end)
+        return {
+            "family": FAMILIES[order],
+            "focus": not other,
+            "lo": a + start,
+            "hi": a + end,
+        }

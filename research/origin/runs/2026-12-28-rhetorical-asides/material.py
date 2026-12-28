@@ -10,9 +10,24 @@ CONTRAST = HERE.parent / "2026-12-28-contextual-contrasts"
 sys.path[1:1] = [str(PREV), str(CONTRAST)]
 
 import paragraphs
-import corpus
 from experiment import draw
+from followup import inputs as remaining_inputs
+from followup import pick as prior_draw
+from paragraphs import corpus
+from summarize import groups as task_groups
+
 from sources import load
+
+__all__ = [
+    "CONTRAST",
+    "HERE",
+    "inputs",
+    "paragraphs",
+    "prior_draw",
+    "remaining_inputs",
+    "table",
+    "task_groups",
+]
 
 AUDIT = {65, 123, 142, 151, 160}
 
