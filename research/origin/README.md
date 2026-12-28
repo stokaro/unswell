@@ -49,6 +49,10 @@ written by a tool.
 
 ## Runs
 
+The [rhetorical aside study](runs/2026-12-28-rhetorical-asides/README.md)
+found 18 additional edits among 50 new suggestions on Ptah. Reading
+five pages separately revealed five edits that the search missed.
+
 The [paragraph study](runs/2026-12-28-paragraph-echoes/README.md)
 asks whether an explanation ends by restating its first sentence.
 Five rankings missed both cuts found in a full review of 119 eligible
