@@ -49,6 +49,11 @@ written by a tool.
 
 ## Runs
 
+The [paragraph study](runs/2026-12-28-paragraph-echoes/README.md)
+asks whether an explanation ends by restating its first sentence.
+Five rankings missed both cuts found in a full review of 119 eligible
+endings on reserved Ptah pages. Only one cut was a paraphrase.
+
 The [semantic repetition study](runs/2026-12-28-semantic-repetition/README.md)
 compares word overlap, sentence vectors and textual entailment on Ptah.
 Of 219 pairs, the reviewer would cut four later sentences. Two more
