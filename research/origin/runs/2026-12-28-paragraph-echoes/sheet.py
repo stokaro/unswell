@@ -20,12 +20,18 @@ def main():
     cli.add_argument("--root", type=Path, required=True)
     cli.add_argument("--data", type=Path, default=HERE / "scored.gz")
     cli.add_argument("--context", type=int, default=120)
+    cli.add_argument(
+        "--audit", action="store_true", help="Print only the remaining reserved review"
+    )
     cli.add_argument("items", type=int, nargs="*")
     args = cli.parse_args()
     pages = archive()
     if args.context < 0:
         cli.error("context must be nonnegative")
-    for item, r in enumerate(blind(candidates(read(args.data))), 1):
+    from audit import remaining
+
+    selector = remaining if args.audit else blind
+    for item, r in enumerate(selector(candidates(read(args.data))), 1):
         if args.items and item not in args.items:
             continue
         src = pages[r["page"]]

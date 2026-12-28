@@ -85,9 +85,9 @@ def verify(groups, pages, root=None):
                 )
 
 
-def judgments(data, pages, rows):
+def judgments(data, pages, rows, selector=blind):
     result = {}
-    for item, (r, row) in enumerate(zip(blind(data), rows, strict=True), 1):
+    for item, (r, row) in enumerate(zip(selector(data), rows, strict=True), 1):
         p, q = key(r)
         check(
             (int(row["item"]), int(row["page"]), int(row["paragraph"])) == (item, p, q),
