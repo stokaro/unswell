@@ -20,7 +20,7 @@ from paragraphs import (
     order,
     read,
 )
-from recount import decisions, judgments, verify
+from recount import decisions, hit, judgments, verify
 
 
 def remaining(data):
@@ -66,6 +66,27 @@ def replay(groups, pages, root, models):
         yield out
 
 
+def review_edits(pages, groups, labels):
+    with (HERE / "edits.tsv").open(encoding="utf-8", newline="") as f:
+        edits = list(csv.DictReader(f, delimiter="\t"))
+    for edit in edits:
+        i, q = int(edit["page"]), int(edit["paragraph"])
+        d = labels[i, q]
+        if d["item"] != edit["item"] or not edit["reason"]:
+            raise ValueError("unmatched edit")
+        starts = {s["a"] for s in pages[i]["sentences"]}
+        stops = {s["b"] for s in pages[i]["sentences"]}
+        a, b = int(edit["start"]), int(edit["end"])
+        (r,) = [r for r in groups[i]["paragraphs"] if r["q"] == q]
+        if a not in starts or b not in stops or not r["a"] <= a < b <= r["b"]:
+            raise ValueError("bad edit range")
+        if (edit["operation"], bool(edit["replacement"])) not in (
+            ("remove", False),
+            ("replace", True),
+        ):
+            raise ValueError("missing replacement")
+
+
 def main():
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("--root", type=Path)
@@ -86,6 +107,27 @@ def main():
             data, pages, list(csv.DictReader(f, delimiter="\t")), selector=remaining
         )
     full = {k: v for k, v in original.items() if groups[k[0]]["part"] == "reserved"}
+    combined = original | extra
+    review_edits(pages, groups, combined)
+    print("All readings", len(combined), "on", len({i for i, _ in combined}), "pages")
+    print(
+        "Matches at the ending", [k for k, d in combined.items() if hit(pages[k[0]], d)]
+    )
+    for k, d in extra.items():
+        if d["label"] != "cut":
+            continue
+        ranked = sorted(
+            (r for r in data if r["part"] == "reserved"),
+            key=lambda r: (-r["prefix"], *key(r)),
+        )
+        print(
+            "Audit",
+            d["item"],
+            "raw prefix rank",
+            [key(r) for r in ranked].index(k) + 1,
+            "of",
+            len(ranked),
+        )
     print("Previously read", len(full), "added", len(extra))
     full.update(extra)
     if set(full) != {key(r) for r in data if r["part"] == "reserved"}:

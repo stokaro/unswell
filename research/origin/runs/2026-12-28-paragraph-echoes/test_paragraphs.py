@@ -1,8 +1,10 @@
 """Regression cases for paragraph eligibility, rankings and frozen decisions."""
 
+import csv
 import unittest
 from copy import deepcopy
 
+from audit import remaining, review_edits
 from paragraphs import HERE, archive, blind, candidates, group, lists, read, sentences
 from recount import decisions, judgments, verify
 from sheet import passage
@@ -96,6 +98,26 @@ class Record(unittest.TestCase):
         d = judgments(self.data, self.pages, decisions())
         self.assertEqual(len(d), len(blind(self.data)))
         self.assertEqual(len(dict(lists(self.data))["sample", "hash"]), 30)
+
+    def test_reserved_census(self):
+        original = judgments(self.data, self.pages, decisions())
+        with (HERE / "audit.tsv").open(encoding="utf-8", newline="") as f:
+            extra = judgments(
+                self.data,
+                self.pages,
+                csv.DictReader(f, delimiter="\t"),
+                selector=remaining,
+            )
+        reserved = {(r["page"], r["q"]) for r in self.data if r["part"] == "reserved"}
+        self.assertEqual(len(reserved), 119)
+        self.assertTrue(extra.keys().isdisjoint(original))
+        self.assertEqual(set(extra), reserved - original.keys())
+        self.assertEqual(len(extra), 83)
+        full = original | extra
+        self.assertEqual(sum(full[k]["label"] == "cut" for k in reserved), 2)
+        review_edits(self.pages, self.groups, full)
+        with self.assertRaises(ValueError):
+            judgments(self.data, self.pages, decisions(), selector=remaining)
 
     def test_invalid_key_or_span(self):
         for k in ("end", "page"):

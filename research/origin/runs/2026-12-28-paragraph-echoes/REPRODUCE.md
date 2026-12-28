@@ -86,3 +86,21 @@ Choose `adjacent`, `opening`, `first`, `prefix` or `short` in the
 order described in [the plan](DESIGN.md). A local file has no review
 history, so the script keeps previously exposed examples too.
 Read the surrounding section before deciding on an edit.
+
+## Check the missed endings
+
+```sh
+python3 -B audit.py
+python3 -B sheet.py --root "$PTAH" --context 180 --audit 23 40
+python3 -B audit.py --root "$PTAH" --models "$MODELS" > "$OUT/known.json"
+cmp known.json "$OUT/known.json"
+```
+
+[The audit](audit.py) joins the reserved decisions from the first review
+to the [remaining judgments](audit.tsv) and checks coverage. Passing
+both paths reruns the two known cases in [the separate replay](known.json).
+Each array gives a one-based rank on the page and the number of eligible
+paragraphs for that method. [The proposed edits](edits.tsv) give byte
+ranges on the original pages, excluding any surrounding whitespace.
+Reflow the paragraph after deletion. The item number is local to the
+TSV named in the phase column.
