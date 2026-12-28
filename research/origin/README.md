@@ -49,6 +49,11 @@ written by a tool.
 
 ## Runs
 
+The [sentence deletion study](runs/2026-12-28-sentence-deletion/README.md)
+tests what a reader would lose by cutting a whole sentence from Ptah.
+The strongest ranking found five cuts in 30 suggestions. Every method
+missed both cuts on eight reserved pages.
+
 The [rhetorical aside study](runs/2026-12-28-rhetorical-asides/README.md)
 found 18 additional edits among 50 new suggestions on Ptah. Reading
 five pages separately revealed five edits that the search missed.
