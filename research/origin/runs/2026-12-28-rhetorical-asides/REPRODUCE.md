@@ -19,6 +19,9 @@ findings as start, end and rule ID. Where a cue exists, `[lo,hi)` gives
 its exact range. The first [review](review.tsv) records the disposition
 and the actual edit, which can differ from the cue. Row 69 includes
 the two closing Markdown emphasis bytes beyond the CLI sentence.
+The [dated amendments](amendments.tsv) extend repairs 5 and 69 into
+the next sentence. The recount uses the original intervals for overlap
+and the corrected decisions for the breakdown by operation.
 
 [Reminder results](prefix.gz) store a compressed JSON object with the
 prefilter denominator, all rescanned pages and qualifying suggestions.

@@ -62,7 +62,7 @@ possible cuts. Each row counts one sentence.
 | Image or idiom | 2 | 0 | 0 | 0 |
 | Total | 62 | 27 | 9 | 18 |
 
-Of the 27 edits on 22 pages, 17 remove a sentence and ten shorten one.
+Of the 27 edits on 22 pages, 15 remove a sentence and 12 shorten the passage.
 Omitting one page at a time gives agreement from 41.7% to 45.8%.
 The two image examples tell us very little about metaphors in general.
 
@@ -70,10 +70,19 @@ I compared the proposed edits to primary and related byte spans from
 the technical profile. Eight intersected `filler.evaluative-closure`
 and one intersected `syntax.closing-denial-density`. Three more
 sentences had an existing finding and no proposed edit. Removing all
-12 previously marked sentences leaves **12 deletions and six trims**.
+12 previously marked sentences leaves **ten deletions and eight trims**.
 Agreement on those 50 suggestions ranges from 33.3% to 38.3% when
 omitting one page. This comparison measures location coverage. An
 overlap does not imply the same explanation or repair.
+
+On December 28 I [corrected two repairs](amendments.tsv) after reading
+the edited paragraphs. The [original decisions](review.tsv) deleted
+the subjects of two pronouns. In the [registry guide](https://github.com/stokaro/ptah/blob/a6e583533fb1babae8a15c852d1b9ceded5c3823/docs/site/src/content/docs/operate/oci-registry.md#L42-L45)
+keep “The native Ptah workflow” as the subject of the next sentence.
+In the [lease example](https://github.com/stokaro/ptah/blob/a6e583533fb1babae8a15c852d1b9ceded5c3823/docs/site/src/content/docs/inference/reference/run-status-and-findings.md#L189-L192)
+start the next sentence with “When a lease is live.” Both changes
+still cover the cues. The count of new edits stays at 18. Excluding
+both borderline cases would leave **16 of 50**.
 
 What did the tighter filter lose? I sampled 12 of 590 other contrasts,
 12 of 78 other summaries and 12 of 13 other images. One cut survived,

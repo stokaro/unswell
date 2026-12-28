@@ -79,6 +79,16 @@ class Review(unittest.TestCase):
                     self.assertTrue(m["a"] <= m["lo"] < m["hi"] <= m["b"])
         rows = list(judgments(pages))
         self.assertEqual(len(rows), 276)
+        fresh = [
+            r
+            for p, m, r, h, old in rows
+            if p["part"] == "confirm" and m["focus"] and h and not old
+        ]
+        self.assertEqual(Counter(r["decision"] for r in fresh), {"drop": 10, "trim": 8})
+        self.assertEqual(
+            [(r["item"], r["end"]) for r in fresh if "date" in r],
+            [("5", "1345"), ("69", "10006")],
+        )
         z = [x for x in rows if x[0]["part"] == "confirm" and x[1]["focus"]]
         self.assertEqual(
             (len(z), sum(x[3] for x in z), sum(x[3] and not x[4] for x in z)),

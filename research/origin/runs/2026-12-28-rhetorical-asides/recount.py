@@ -32,11 +32,26 @@ def decision(i, p, m, r):
 
 
 def judgments(pages):
+    changes = {int(row["item"]): row for row in table(HERE / "amendments.tsv")}
     labels = table(HERE / "review.tsv")
     pairs = zip(sheet(pages), labels, strict=True)
     for i, ((p, m), r) in enumerate(pairs, 1):
         hit, old = decision(i, p, m, r)
+        if change := changes.pop(i, None):
+            # Freeze the original comparison. The amendment also takes the
+            # opening pronoun from the following sentence into the repair.
+            if (
+                r["decision"] != "drop"
+                or change["start"] != r["start"]
+                or int(change["end"]) <= int(r["end"])
+                or not change["reason"]
+                or not change["replacement"]
+            ):
+                raise ValueError(f"invalid amendment {i}")
+            r = dict(r, **change, decision="trim")
         yield p, m, r, hit, old
+    if changes:
+        raise ValueError("unmatched amendments")
 
 
 def describe(rows):
