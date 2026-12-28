@@ -97,7 +97,9 @@ good or bad sentences.
 A page can have a high reading without a suitable phrase. The highlights
 do not change the index, add findings, affect the gate or supply fixes.
 [ADR 0070](adr/0070-wording-highlights.md) gives the selection method and
-the limits of this experiment.
+the limits of this experiment. The [documentation study](../research/origin/runs/2026-12-27-wording-highlights/README.md)
+compares the highlights with prior editing suggestions and a selection
+of the longest sentences.
 
 ## In the report
 

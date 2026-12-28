@@ -49,6 +49,13 @@ written by a tool.
 
 ## Runs
 
+The [wording highlight study](runs/2026-12-27-wording-highlights/README.md)
+compares two ways to select passages for review. On seven Ptah guides,
+wording highlights and the longest sentences each found four of 17 proposed
+edits. Across 49 existing documents in Copilot PRs, two of 29 highlights
+included changed tokens. The study also compares newly added pages with
+historical pages of similar length.
+
 The [December 2026 pull request study](runs/2026-12-27-pr-descriptions/README.md)
 compares historical descriptions, contemporary user submissions, Copilot
 agent PRs and explicit credits for writing the description. Among matched
