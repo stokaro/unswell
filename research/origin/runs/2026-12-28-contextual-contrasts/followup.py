@@ -12,8 +12,7 @@ from statistics import NormalDist
 from contrast import classify, counts
 from experiment import order, save
 from scan import scan
-from sources import HERE, sources
-from transfer import inventory
+from sources import HERE, inventory, sources
 
 
 def remaining():
@@ -77,8 +76,8 @@ def sheets(pages, cache):
     for i, (p, m, _) in enumerate(pick(pages), 1):
         raw = (cache / p["sha256"]).read_bytes()
 
-        def snippet(span):
-            return raw[span["start"] : span["end"]] if span else b""
+        def snippet(span, data=raw):
+            return data[span["start"] : span["end"]] if span else b""
 
         chunk = (
             raw[m["lo"] : m["start"]]
@@ -93,6 +92,23 @@ def sheets(pages, cache):
         if "ai-usage:" in text.lower():
             raise ValueError("unexpected front matter")
         print(f"{i:02}-{m['start']}", " ".join(text.split()))
+
+
+def sentence_digests(picks, cache):
+    for i, (p, m, _) in enumerate(picks, 1):
+        raw = (cache / p["sha256"]).read_bytes()
+        if sha256(raw).hexdigest() != p["sha256"]:
+            raise ValueError(p["url"])
+        sentence = b" ".join(raw[m["lo"] : m["hi"]].split())
+        yield f"{i:02}-{m['start']}", sha256(sentence).hexdigest()
+
+
+def fingerprints():
+    with (HERE / "sentences.tsv").open(encoding="utf-8", newline="") as f:
+        rows = list(csv.reader(f, delimiter="\t"))
+    if rows[0] != ["key", "sentence_sha256"]:
+        raise ValueError("unexpected digest columns")
+    return [tuple(row) for row in rows[1:]]
 
 
 def interval(k, n):
@@ -129,10 +145,18 @@ def report():
         ):
             raise ValueError(r)
         print(r["key"], r["decision"], flags, p["url"], m["line"])
+    hashes = fingerprints()
+    if [r["key"] for r in labels] != [key for key, d in hashes]:
+        raise ValueError("invalid sentence inventory")
     for k in ("normal", "link"):
         rows = [p for p in pages if p["status"] == "ok" and counts(p)[k]]
         chosen = [r for (_, _, flags), r in zip(picks, labels) if k in flags]
         c = Counter(r["decision"] for r in chosen)
+        unique = {}
+        for (_, _, flags), (_, digest), r in zip(picks, hashes, labels, strict=True):
+            if k in flags:
+                unique.setdefault(digest, r["decision"])
+        print(k, "after collapsing duplicates", Counter(unique.values()))
         print(
             k,
             len(rows),
@@ -159,6 +183,11 @@ if __name__ == "__main__":
                 f.write(gzip.compress(raw, mtime=0))
         elif raw != gzip.decompress((HERE / "remaining.jsonl.gz").read_bytes()):
             raise SystemExit("Measurements differ from the published results.")
+        if (
+            not args.write
+            and list(sentence_digests(pick(pages), args.cache)) != fingerprints()
+        ):
+            raise SystemExit("Selected sentence digests differ.")
         if args.sheets:
             sheets(pages, args.cache)
     elif any(vars(args).values()):

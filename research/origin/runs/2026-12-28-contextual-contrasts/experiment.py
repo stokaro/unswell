@@ -3,15 +3,16 @@
 import argparse
 import gzip
 import json
-from pathlib import Path
+import re
 from collections import defaultdict
 from hashlib import sha256
+from pathlib import Path
 
 from contrast import classify, counts
 from scan import scan
-from sources import load, HERE
+from sources import HERE, load
 
-BUDGET = dict(focus=10, normal=5, single=4)
+BUDGET = {"focus": 10, "normal": 5, "single": 4}
 
 
 def corpus(p):
@@ -66,6 +67,13 @@ def sheets(pages, cache):
     byhash = {r["sha256"]: raw for r, raw in load(cache)}
     for i, p in enumerate(draw(pages), 1):
         raw = byhash[p["sha256"]]
+        # In the original review a short context window included a label.
+        # Keep offsets intact and mask all front matter in future displays.
+        header = re.match(
+            rb"(?:\xef\xbb\xbf)?---[ \t]*\r?\n.*?\n---[ \t]*(?:\r?\n|$)", raw, re.DOTALL
+        )
+        if header:
+            raw = b" " * header.end() + raw[header.end() :]
         print(f"\nPage {i:02}")
         for m in p["marks"]:
             a, b = m["start"], m["end"]

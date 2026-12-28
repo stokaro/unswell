@@ -5,7 +5,7 @@ from collections import Counter
 
 LINK = re.compile(
     rb"\b(?:because|therefore|hence|consequently|in other words|that is why|which means|this means|so that)\b|,\s+so\b",
-    re.I,
+    re.IGNORECASE,
 )
 STOP = set(
     b"""about after again against also always another anyone around available back before being between both called cannot could does each either even every file files first from have into instead itself just later more must need only other over rather same should some such than that their them then there these they this those through under used users using very what when where which while will with without would your""".split()
@@ -46,7 +46,7 @@ def classify(raw, ss, excluded, groups):
                 re.search(
                     rb"[@0-9]|\b(?:if|unless|except|until|when|only|must|never|cannot|should|required|failed|fails|error|errors)\b",
                     rhs,
-                    re.I,
+                    re.IGNORECASE,
                 )
             )
             focus = (overlap >= 2 or (near and link)) and not guarded
@@ -66,14 +66,14 @@ def classify(raw, ss, excluded, groups):
 
 
 def selected(m):
-    return dict(
-        all=True,
-        normal=m["normal"],
-        near=m["near"],
-        link=m["link"],
-        echo=m["overlap"] >= 2,
-        focus=m["focus"],
-    )
+    return {
+        "all": True,
+        "normal": m["normal"],
+        "near": m["near"],
+        "link": m["link"],
+        "echo": m["overlap"] >= 2,
+        "focus": m["focus"],
+    }
 
 
 def counts(page):

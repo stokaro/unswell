@@ -1,10 +1,10 @@
 """Extract marker and sentence ranges using the original Unswell parser."""
 
-from collections import defaultdict
-from pathlib import Path
 import json
 import subprocess
 import tempfile
+from collections import defaultdict
+from pathlib import Path
 
 RULE = "syntax.paired-contrast-density"
 
@@ -22,7 +22,7 @@ def run(binary, paths, policy, output):
         "json:" + str(output),
         *map(str, paths),
     ]
-    p = subprocess.run(cmd, capture_output=True, timeout=120)
+    p = subprocess.run(cmd, capture_output=True, timeout=120, check=False)
     if not output.is_file():
         raise RuntimeError(p.stderr.decode()[-500:])
     report = json.loads(output.read_bytes())
@@ -73,14 +73,14 @@ def read(report, raws):
                 if not (0 <= lo <= start < end <= hi <= len(data)):
                     raise RuntimeError("unmapped marker")
                 group.append(
-                    dict(
-                        start=start,
-                        end=end,
-                        lo=lo,
-                        hi=hi,
-                        sentence=i,
-                        block=o["block_id"],
-                    )
+                    {
+                        "start": start,
+                        "end": end,
+                        "lo": lo,
+                        "hi": hi,
+                        "sentence": i,
+                        "block": o["block_id"],
+                    }
                 )
             groups.append((n, group))
         bypath[path] = (d["source_hash"], d["prose_words"], ss, excluded, groups)
@@ -117,7 +117,7 @@ def batch(binary, items):
                     yield from batch(binary, items[:mid])
                     yield from batch(binary, items[mid:])
                 else:
-                    yield items[0], dict(status=str(exc)), None
+                    yield items[0], {"status": str(exc)}, None
                 return
     for (r, raw), path in zip(items, bodies):
         digest, words, ss, excluded, groups = views[0][path]
@@ -128,7 +128,7 @@ def batch(binary, items):
             raise RuntimeError("baseline groups differ")
         yield (
             (r, raw),
-            dict(status="ok", words=words, notes=len(check[4])),
+            {"status": "ok", "words": words, "notes": len(check[4])},
             (ss, excluded, groups),
         )
 

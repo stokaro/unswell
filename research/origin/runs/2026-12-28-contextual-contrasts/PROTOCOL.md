@@ -65,3 +65,9 @@ page in turn. These descriptive ranges address sensitivity to a single
 page. They do not measure rater variation. A stricter screen must keep
 at least as many cuts as the normal rule and reduce non-cuts to warrant
 another trial. Fewer than five reviewed cuts leaves that decision open.
+
+## After the review
+
+How much of the result depends on the page limit? The [additional
+review](README.md#check-every-focused-hit) covers all the locations
+that passed the focused screen outside the initial sample.

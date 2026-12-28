@@ -31,3 +31,9 @@ separate. This second draw measures agreement at the first suggestion,
 without attempting recall. Report the pages reached, cut fractions,
 uncertainty and sample overlap. Different page mixes and the small size
 make the first-suggestion comparison descriptive.
+
+## After the review
+
+Does a second copy of the same sentence add evidence? See the
+[results with repeated sentences counted once](README.md#does-the-explanation-cue-work-on-other-pages)
+and the [sentence digests](sentences.tsv) used in that check.

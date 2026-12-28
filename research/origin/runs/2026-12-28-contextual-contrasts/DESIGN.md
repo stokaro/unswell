@@ -44,3 +44,10 @@ technical terms may reveal both. Freeze decisions before scoring them.
 Count uncertainty against precision. Report sample agreement and the
 effect of the sampling scheme. No population, time saving or authorship
 claim follows. A product change would require separate evidence.
+
+## After the review
+
+Which suggested changes would an editor actually make? Compare the
+[twelve Ptah passages](README.md#twelve-ptah-edits-from-the-initial-review)
+with the source lines to see where shortening the text leaves the
+operational instructions intact.
