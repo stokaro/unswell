@@ -21,6 +21,7 @@ from paragraphs import (
     read,
 )
 from recount import decisions, hit, judgments, verify
+from score import score
 
 
 def remaining(data):
@@ -33,8 +34,6 @@ def remaining(data):
 
 def replay(groups, pages, root, models):
     from inference import Model
-
-    from score import score
 
     embed, nli = Model(models, "embed"), Model(models, "nli")
     seen, cuts = exposure()
