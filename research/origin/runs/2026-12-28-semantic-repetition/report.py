@@ -15,6 +15,7 @@ from corpus import (
     selections,
 )
 from distant import far_lists, far_order
+from endings import MOTIVATION, end_lists, end_order, unseen
 
 LABELS = ("cut", "useful", "new", "uncertain")
 
@@ -50,8 +51,13 @@ def archive():
     return pages, far
 
 
-def check_pool(page, pool, far):
-    check(len(pool) == len({key(p) for p in pool}) <= (6 if far else 48), "pool size")
+def check_pool(page, pool, far, limit=None):
+    check(
+        len(pool)
+        == len({key(p) for p in pool})
+        <= (limit if limit is not None else 6 if far else 48),
+        "pool size",
+    )
     ids = {s["id"] for s in page["sentences"]}
     for p in pool:
         a, b = p["a"], p["b"]
@@ -99,7 +105,9 @@ def results(pages, ordered, decisions, lists):
     for name, pairs in lists:
         group = {key(p) for p in pairs}
         counts = Counter(labels[k] for k in group)
-        baseline = lex.get(name.split("/")[0] + "/words")
+        baseline = lex.get(
+            name.rpartition("/")[0] + "/words" if "/" in name else "words"
+        )
         print(
             name,
             *(counts[k] for k in LABELS),
@@ -154,6 +162,24 @@ def main():
         "pages",
     )
     results(pages, far_order(far), rows("far-review.tsv"), list(far_lists(far)))
+    end = json.loads((HERE / "endings.json").read_bytes())
+    ids = unseen(pages, far)
+    check(len(ids) == 77 and set(ids).isdisjoint(MOTIVATION), "follow-up split")
+    check(
+        [r["id"] for r in end] == sorted(ids + list(MOTIVATION)), "follow-up alignment"
+    )
+    for row in end:
+        pool = row["pool"]
+        check(
+            all(p["words"] <= 0.3 and p["b"] == p["a"] + 1 for p in pool), "bad ending"
+        )
+        check_pool(pages[row["id"]], pool, False, len(pages[row["id"]]["sentences"]))
+        if row["id"] in MOTIVATION:
+            selected = [p for p in pool if (p["a"], p["b"]) == MOTIVATION[row["id"]]]
+            print("Motivating pair", row["id"], selected)
+    counts = [len(r["pool"]) for r in end if r["id"] in ids]
+    print("Endings", sum(counts), "pairs on", sum(bool(n) for n in counts), "pages")
+    results(pages, end_order(end), rows("end-review.tsv"), list(end_lists(end)))
     probes = json.loads((HERE / "probes.json").read_bytes())
     check(
         [p["id"] for p in probes] == [p["id"] for p in pages if p["split"] == "dev"],
