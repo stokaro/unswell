@@ -20,7 +20,7 @@ METHODS = ("support", "combined", "single", "weakest", "guarded", "control")
 SEPARATOR = re.compile(
     rb"[;:]\s+|,\s+(?=(?:and|but|or|yet|so|while|where|which|then|when|if|unless|because)\b)"
     rb"|\s+(?=(?:because|unless|whereas|although|provided that|even if|so that)\b)",
-    re.I,
+    re.IGNORECASE,
 )
 COMMAND = re.compile(
     rb"^(?:add|allow|apply|avoid|call|change|check|choose|close|compare|connect|copy|create|"
@@ -28,13 +28,13 @@ COMMAND = re.compile(
     rb"let|look|make|move|name|omit|open|pass|pick|pin|place|provide|put|read|reload|"
     rb"remove|replace|rerun|restart|review|run|save|select|set|skip|specify|start|stop|"
     rb"supply|take|test|treat|try|turn|use|verify|wait|write)\b",
-    re.I,
+    re.IGNORECASE,
 )
 QUALIFIER = re.compile(
     rb"\b(?:all|any|each|every|exactly|either|both|none|neither|except|unless|always|"
     rb"only|never|not|no|cannot|must|before|after|if|when|until|without|otherwise|"
     rb"may|might|should|could|requires?|refuses?|fails?|returns?|exits?|default)\b",
-    re.I,
+    re.IGNORECASE,
 )
 LITERAL = re.compile(rb"`[^`]+`|\b[A-Z]{2,}\b|\b[\d.]*\d\b")
 
@@ -42,7 +42,7 @@ LITERAL = re.compile(rb"`[^`]+`|\b[A-Z]{2,}\b|\b[\d.]*\d\b")
 def parts(raw, a, b):
     """Return original byte spans, with the full statement first."""
     masked = bytearray(raw[a:b])
-    for m in re.finditer(rb"(`+).*?\1", raw[a:b], re.S):
+    for m in re.finditer(rb"(`+).*?\1", raw[a:b], re.DOTALL):
         masked[m.start() : m.end()] = b"x" * len(m[0])
     cuts = [(a, b)]
     start = a
