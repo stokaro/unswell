@@ -12,19 +12,71 @@ import (
 	"github.com/stokaro/unswell/internal/mapping"
 )
 
-func goComments(ctx context.Context, doc *document.Document, options Options) error {
+func goSourceSyntax(ctx context.Context, doc *document.Document, options Options) (syntaxTree, error) {
 	fset := token.NewFileSet()
 	file, err := parser.ParseFile(fset, doc.Name, doc.Source, parser.ParseComments|parser.SkipObjectResolution)
 	if err != nil {
-		return err
+		return syntaxTree{}, err
 	}
 	if ast.IsGenerated(file) {
 		doc.Excluded = append(
 			doc.Excluded,
 			document.Exclusion{Span: document.Span{Start: 0, End: len(doc.Source)}, Reason: "generated-go"},
 		)
-		return nil
+		return syntaxTree{}, nil
 	}
+	if err := goComments(ctx, doc, options, file, fset); err != nil {
+		return syntaxTree{}, err
+	}
+	return parseSyntax(ctx, goParserInput(sourceTerminator(doc), file, fset), "go")
+}
+
+// The Go grammar bundled with gotreesitter 0.59 only accepts a type inside
+// new(). Go 1.26 also accepts an expression. After go/parser validates the
+// file, give the syntax parser an ordinary call at that exact position.
+// Comments, strings and the source used for extraction retain their bytes.
+func goParserInput(source []byte, file *ast.File, fset *token.FileSet) []byte {
+	var input []byte
+	for call := range ast.Preorder(file) {
+		expr, ok := call.(*ast.CallExpr)
+		if !ok {
+			continue
+		}
+		fn, ok := expr.Fun.(*ast.Ident)
+		if !ok || fn.Name != "new" || !goNewExpression(expr) {
+			continue
+		}
+		if input == nil {
+			input = bytes.Clone(source)
+		}
+		input[fset.PositionFor(fn.Pos(), false).Offset] = 'N'
+	}
+	if input != nil {
+		return input
+	}
+	return source
+}
+
+// A type literal such as []int is legal inside new, but not in an
+// ordinary argument list. Keep the grammar's type production for it.
+func goNewExpression(call *ast.CallExpr) bool {
+	if len(call.Args) != 1 {
+		return false
+	}
+	arg := call.Args[0]
+	for {
+		switch a := ast.Unparen(arg).(type) {
+		case *ast.StarExpr:
+			arg = a.X
+		case *ast.ArrayType, *ast.MapType, *ast.StructType, *ast.ChanType, *ast.FuncType, *ast.InterfaceType, *ast.Ident:
+			return false
+		default:
+			return true
+		}
+	}
+}
+
+func goComments(ctx context.Context, doc *document.Document, options Options, file *ast.File, fset *token.FileSet) error {
 	cgo := cgoGroups(file)
 	exceptions, err := compileExceptions(options.Policy)
 	if err != nil {
