@@ -49,6 +49,11 @@ written by a tool.
 
 ## Runs
 
+The [claim evidence study](runs/2026-12-29-claim-evidence/README.md)
+checks which claims survive a sentence deletion in Ptah. It adds
+eight cuts and withdraws one earlier suggestion. Matching clauses
+gave no clear advantage over counting new words.
+
 The [sentence deletion study](runs/2026-12-28-sentence-deletion/README.md)
 tests what a reader would lose by cutting a whole sentence from Ptah.
 The strongest ranking found five cuts in 30 suggestions. Every method
