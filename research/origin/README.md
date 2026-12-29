@@ -49,6 +49,11 @@ written by a tool.
 
 ## Runs
 
+The [Ptah reading study](runs/2026-12-29-question-replay/README.md)
+asks whether a reader can still answer a question after a sentence
+disappears. The model answered 18 of 26 original passages correctly.
+It retained 15 answers after the proposed cuts.
+
 The [claim evidence study](runs/2026-12-29-claim-evidence/README.md)
 checks which claims survive a sentence deletion in Ptah. It adds
 eight cuts and withdraws one earlier suggestion. Matching clauses
