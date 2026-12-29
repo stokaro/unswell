@@ -49,6 +49,11 @@ written by a tool.
 
 ## Runs
 
+The [external question study](runs/2026-12-29-user-questions/README.md)
+starts with Ptah reports and tests tasks from Goose separately.
+No proposed cut touched a selected answer. One report exposed
+conflicting instructions for ClickHouse checkpoints.
+
 The [Ptah reading study](runs/2026-12-29-question-replay/README.md)
 asks whether a reader can still answer a question after a sentence
 disappears. The model answered 18 of 26 original passages correctly.
