@@ -114,11 +114,11 @@ func TestTiedScoresCannotInventAnOperatingPoint(t *testing.T) {
 			continue
 		}
 		point := model["operating_point"].(map[string]any)
-		c.Assert(point["available"], qt.Equals, false)
+		c.Assert(point["available"], qt.IsFalse)
 		c.Assert(point["threshold"], qt.IsNil)
 		c.Assert(point["reason"], qt.Equals, "no_operating_point")
 		for _, item := range model["predictions"].([]any) {
-			c.Assert(item.(map[string]any)["selected"], qt.Equals, false)
+			c.Assert(item.(map[string]any)["selected"], qt.IsFalse)
 		}
 	}
 }
