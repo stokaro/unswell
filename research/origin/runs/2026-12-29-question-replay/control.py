@@ -17,11 +17,12 @@ from audit import (
     transition,
 )
 
-COMMON = frozenset(
+FUNCTION_WORDS = (
     "a an the this that these those it its of in on for by from as with and to is are was "
     "were be been being has have had at their they them there when where which who what "
-    "how why do does did can will would should could".split()
+    "how why do does did can will would should could"
 )
+COMMON = frozenset(FUNCTION_WORDS.split())
 
 
 def words(s):
