@@ -74,7 +74,7 @@ func TestEncodedModelsKeepUnavailableTargets(t *testing.T) {
 		}
 		p := m["predictions"].([]any)[0].(map[string]any)
 		c.Assert(p["raw_score"], qt.IsNil)
-		c.Assert(p["selected"], qt.Equals, false)
+		c.Assert(p["selected"], qt.IsFalse)
 		c.Assert(p["reason"], qt.Equals, "sequence_limit")
 	}
 }
