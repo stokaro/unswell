@@ -13,7 +13,19 @@ import (
 )
 
 func inlineSyntax(ctx context.Context, source []byte) (syntaxTree, error) {
-	original, err := parseSyntaxTree(ctx, source, "markdown_inline")
+	if !needsInlineAdapter(source) {
+		maskLoneTildes(source)
+		return parseInlineGrammar(ctx, source, stockInlineGrammar)
+	}
+	checked, err := parseInlineGrammar(ctx, source, "markdown_inline")
+	if err != nil || !bytes.ContainsAny(source, "*_[") {
+		return checked, err
+	}
+	return readInlineEmphasis(ctx, checked, source)
+}
+
+func parseInlineGrammar(ctx context.Context, source []byte, name string) (syntaxTree, error) {
+	original, err := parseSyntaxTree(ctx, source, name)
 	if inlineRejected(err) {
 		return repairInline(ctx, source, make(map[document.Span]string))
 	}
@@ -153,7 +165,10 @@ func verifyInlineBoundaries(ctx context.Context, syntax syntaxTree, expected map
 	return nil
 }
 
-func sourceSyntax(ctx context.Context, doc *document.Document) (syntaxTree, error) {
+func sourceSyntax(ctx context.Context, doc *document.Document, options Options) (syntaxTree, error) {
+	if doc.Format == document.Go {
+		return goSourceSyntax(ctx, doc, options)
+	}
 	if doc.Format == document.TypeScript || doc.Format == document.TSX {
 		return typeScriptSyntax(ctx, doc.Source, string(doc.Format))
 	}
@@ -163,12 +178,16 @@ func sourceSyntax(ctx context.Context, doc *document.Document) (syntaxTree, erro
 	if doc.Format != document.PowerShell {
 		return parseSyntax(ctx, sourceTerminator(doc), string(doc.Format))
 	}
-	original, err := parseSyntaxTree(ctx, doc.Source, "powershell")
+	return powerShellSyntax(ctx, doc.Source)
+}
+
+func powerShellSyntax(ctx context.Context, source []byte) (syntaxTree, error) {
+	original, err := parseSyntaxTree(ctx, source, "powershell")
 	if err != nil || !original.tree.RootNode().HasErrorOrMissing() {
 		return original, err
 	}
 	defer original.tree.Release()
-	commentsOnly, err := onlyPowerShellComments(ctx, original, doc.Source)
+	commentsOnly, err := onlyPowerShellComments(ctx, original, source)
 	if err != nil {
 		return syntaxTree{}, err
 	}
@@ -177,7 +196,7 @@ func sourceSyntax(ctx context.Context, doc *document.Document) (syntaxTree, erro
 	}
 	// This grammar requires a statement even in a comment-only script. An empty
 	// statement after the source supplies it without changing any original span.
-	return parseSyntax(ctx, append(bytes.Clone(doc.Source), '\n', ';', '\n'), "powershell")
+	return parseSyntax(ctx, append(bytes.Clone(source), '\n', ';', '\n'), "powershell")
 }
 
 func onlyPowerShellComments(ctx context.Context, syntax syntaxTree, source []byte) (bool, error) {

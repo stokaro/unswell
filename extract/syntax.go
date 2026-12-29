@@ -72,9 +72,9 @@ func acquireParser(name string) (*ts.Parser, error) {
 	parser := ts.NewParser(lang)
 	// Select routes per parser: do not change another library user's defaults.
 	switch name {
-	case "cpp":
-		// Keep the compact route used by 0.53.0. The production route in
-		// 0.55.0 marks valid empty raw-string content as a missing token.
+	case "cpp", stockInlineGrammar:
+		// The legacy route loses empty raw strings in C++ and the outer
+		// delimiters of strong emphasis in the inline grammar.
 		parser.SetAdmissionCandidateRoute(true)
 	case "c":
 		// Keep the engine used through 0.57.0. From 0.58.0 the C grammar runs
@@ -145,7 +145,8 @@ func syntaxLanguage(name string) (*ts.Language, error) {
 		return markdownInlineSyntaxLanguage()
 	}
 	loaders := map[string]func() *ts.Language{
-		"go": grammars.GoLanguage, "javascript": grammars.JavascriptLanguage,
+		stockInlineGrammar: grammars.MarkdownInlineLanguage,
+		"go":               grammars.GoLanguage, "javascript": grammars.JavascriptLanguage,
 		"typescript": grammars.TypescriptLanguage, "tsx": grammars.TsxLanguage,
 		"python": grammars.PythonLanguage, "rust": grammars.RustLanguage,
 		"java": grammars.JavaLanguage, "c": grammars.CLanguage, "cpp": grammars.CppLanguage,

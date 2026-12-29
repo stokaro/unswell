@@ -16,6 +16,12 @@ import (
 // when the call holds no comment or string and no other error exists. Every
 // other incomplete tree stays an error.
 func cFamilySyntax(ctx context.Context, source []byte, name string) (syntaxTree, error) {
+	if name == "cpp" && bytes.Contains(source, []byte("\\\r\n")) {
+		// The C++ scanner consumes the CR of an escaped CRLF and leaves a
+		// bare LF in the literal. Move the slash one byte to the right in
+		// the parser input only. Decode literals from the original bytes.
+		source = bytes.ReplaceAll(source, []byte("\\\r\n"), []byte(" \\\n"))
+	}
 	original, err := parseSyntaxTree(ctx, source, name)
 	if err != nil || !original.tree.RootNode().HasErrorOrMissing() {
 		return original, err

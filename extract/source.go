@@ -25,11 +25,8 @@ type sourceReader struct {
 }
 
 func sourceProse(ctx context.Context, doc *document.Document, options Options) error {
-	if skip, err := prepareGo(ctx, doc, options); skip || err != nil {
-		return err
-	}
-	syntax, err := sourceSyntax(ctx, doc)
-	if err != nil {
+	syntax, err := sourceSyntax(ctx, doc, options)
+	if err != nil || syntax.tree == nil { // Generated Go files are excluded before syntax extraction.
 		return err
 	}
 	defer syntax.tree.Release()
@@ -70,25 +67,10 @@ func (r *sourceReader) finish() error {
 	return nil
 }
 
-func prepareGo(ctx context.Context, doc *document.Document, options Options) (bool, error) {
-	if doc.Format != document.Go {
-		return false, nil
-	}
-	if err := goComments(ctx, doc, options); err != nil {
-		return false, err
-	}
-	for _, excluded := range doc.Excluded {
-		if excluded.Reason == "generated-go" {
-			return true, nil
-		}
-	}
-	return false, nil
-}
-
 func sourceTerminator(doc *document.Document) []byte {
 	source := doc.Source
-	if doc.Format == document.Fish && len(source) > 0 && source[len(source)-1] != '\n' {
-		// Fish's grammar requires a final line terminator. The added token has
+	if (doc.Format == document.Fish || doc.Format == document.Go) && len(source) > 0 && source[len(source)-1] != '\n' {
+		// Both grammars need a final line terminator. The added token has
 		// no prose, and literal and comment nodes retain their original spans.
 		return append(slices.Clone(source), '\n')
 	}
