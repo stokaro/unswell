@@ -2,8 +2,8 @@
 
 Freeze [the tasks](questions.tsv) before looking for passages in
 this run. The assistant doing the review has worked on this corpus
-before. A public account supplies provenance for a task. It does
-not establish who wrote the post or whether they used AI.
+before. A public account supplies provenance for a task. Authorship
+and any use of AI remain unknown.
 
 ## Where the tasks came from
 

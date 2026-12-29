@@ -1,6 +1,7 @@
 # Reading and retrieval
 
-Grade a distinct question and answer pair once. Credit a concise
+What counts as correct? Grade each distinct question and answer pair
+once. Credit a concise
 answer that resolves the question. Background details and examples in
 the key may be omitted. Require a critical condition or exception
 where ignoring it would change what to do. A correct part without
@@ -21,7 +22,7 @@ no question can have a short answer.
 For retrieval rank all 182 raw Markdown files with BM25. Use unique
 case-folded word tokens from the question, skipping the earlier word
 control's function words. Use the same tokenizer for pages. Set
-k1 to 1.2 and b to 0.75. Use log(1 + (N - df + 0.5) / (df + 0.5))
+k1 to 1.2 and b to 0.75. Use `log(1 + (N - df + 0.5) / (df + 0.5))`
 and break ties by path. Recompute lengths and frequencies for each
 corpus. The target is one selected evidence page per full answer.
 This measures page retrieval, not where the model found the answer.

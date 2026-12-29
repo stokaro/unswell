@@ -102,15 +102,16 @@ def passages(pages):
             if not lo <= a < b <= hi:
                 raise ValueError(f"{k} outside passage")
             variants[arm] = [(a, b)]
+        checks = tuple(variants)
         for name, cuts in plans.items():
             variants[name] = cuts.get(path, [])
         texts = {
             arm: " ".join(trim(raw, cuts, lo, hi).split())
             for arm, cuts in variants.items()
         }
-        if len(
-            {texts[arm] for arm in texts if arm in ("full", "focus", "near")}
-        ) != len(variants) - 2 or not all(texts.values()):
+        if len({texts[arm] for arm in checks}) != len(checks) or not all(
+            texts.values()
+        ):
             raise ValueError("empty or repeated intervention")
         yield k, q, texts | {"empty": ""}
 
