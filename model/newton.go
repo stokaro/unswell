@@ -57,8 +57,7 @@ func solvePositive(matrix, right []float64) ([]float64, error) {
 		return nil, err
 	}
 	result := make([]float64, width)
-	for i := range width {
-		value := right[i]
+	for i, value := range right {
 		for j := range i {
 			value -= lower[i*width+j] * result[j]
 		}
