@@ -1,8 +1,7 @@
 # Does a deletion cost a reader an answer?
 
 What can a reader still answer? Freeze these two sets before the run.
-These are familiar
-Ptah pages, so neither set can estimate performance on a new project.
+These are familiar Ptah pages, so neither set can estimate performance on a new project.
 Keep both studies separate from production and from authorship labels.
 
 ## Revisit the editorial advice

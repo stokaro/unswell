@@ -165,6 +165,14 @@ def summarize(rows):
                         print(" ", label, counts(part))
 
 
+def survived(rows):
+    return [
+        r["item"]
+        for r in rows
+        if r["group"] == "cut" and transition(r) == "RR" and r["prior"] != "right"
+    ]
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path)
@@ -192,6 +200,19 @@ def main():
         print(arm, Counter(g for (_, a), (_, g) in results.items() if arm == a))
     rows = list(comparisons(bank, loc, results))
     summarize(rows)
+    print("earlier cuts, both right and no correct prior", survived(rows))
+    by_grade = Counter(
+        (r["expected"], r["after"])
+        for r in rows
+        if r["before"] == "right" and r["group"] == "reserved"
+    )
+    print("reserved answers after correct baseline", by_grade)
+    relaxed = [
+        {k: "right" if v == "partial" else v for k, v in r.items()}
+        for r in rows
+        if r["group"] == "cut"
+    ]
+    print("earlier cuts, accepting partial answers", counts(relaxed))
     print("Without correct closed-book answers")
     summarize([r for r in rows if r["prior"] != "right"])
 

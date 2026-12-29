@@ -14,6 +14,7 @@ from audit import (
     questions,
     read,
     sheet,
+    survived,
     validate,
 )
 from control import matrix, missing
@@ -112,6 +113,19 @@ class Archive(unittest.TestCase):
         results = join(self.records, self.bank, labels)
         rows = list(comparisons(self.bank, self.loc, results))
         self.assertEqual(len(rows), 169)
+        proposals = [r for r in rows if r["group"] == "cut"]
+        self.assertEqual(counts(proposals), [15, 3, 2, 6])
+        self.assertEqual(len(survived(rows)), 11)
+        separate = [r for r in rows if r["group"] == "reserved"]
+        self.assertEqual(
+            cuts(separate), {"loss": 56, "unavailable": 4, "no observed loss": 6}
+        )
+        eligible = [
+            r for r in separate if r["expected"] != "unclear" and r["before"] == "right"
+        ]
+        self.assertEqual(
+            matrix(eligible, lambda r: r["after"] != "right"), [56, 1, 3, 53]
+        )
         for row in rows:
             if row["arm"] == "other":
                 item, cut = row["item"], row["cut"]
