@@ -115,17 +115,21 @@ func compareSources(ctx context.Context, before, after []sourceIdentities) (map[
 		}
 		comparison.document.AfterHash = source.document.SourceHash
 		comparison.after = source
-		var err error
-		comparison.old, err = identityCounts(ctx, comparison.before)
-		if err != nil {
-			return nil, err
-		}
-		comparison.counts, err = identityCounts(ctx, source)
-		if err != nil {
+		if err := comparison.countIdentities(ctx); err != nil {
 			return nil, err
 		}
 	}
 	return result, nil
+}
+
+func (c *sourceComparison) countIdentities(ctx context.Context) error {
+	var err error
+	c.old, err = identityCounts(ctx, c.before)
+	if err != nil {
+		return err
+	}
+	c.counts, err = identityCounts(ctx, c.after)
+	return err
 }
 
 func fullFileReason(before, after baseline.Document) string {
