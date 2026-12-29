@@ -25,3 +25,17 @@ k1 to 1.2 and b to 0.75. Use log(1 + (N - df + 0.5) / (df + 0.5))
 and break ties by path. Recompute lengths and frequencies for each
 corpus. The target is one selected evidence page per full answer.
 This measures page retrieval, not where the model found the answer.
+
+## Exploratory check of earlier rejections
+
+After learning that neither proposed patch touched a selected passage,
+I also checked all 604 decisions in the two earlier editorial studies.
+This was during inference, before seeing answers. Exactly two removals
+overlap. I added both to a separate run. Both had been rejected.
+Use the same original and grade these answers in the same shuffled
+sheet. Keep the two cases separate from the planned interventions.
+
+- R54 removes the statement that the file is empty without directives.
+  I expect I7513 to lose part of its answer.
+- R154 removes the default name. I expect the answer about hyphens
+  in an explicit name (I7516) to survive.
