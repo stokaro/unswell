@@ -49,6 +49,12 @@ written by a tool.
 
 ## Runs
 
+The [cross-page study](runs/2026-12-30-doc-conflicts/README.md)
+compares Ptah guides with command tables and earlier revisions.
+One page still called a supported feature unavailable. The generated
+reference missed a flag. Reviewing 52 prose pairs from one snapshot
+yielded no new confirmed conflict.
+
 The [external question study](runs/2026-12-29-user-questions/README.md)
 starts with Ptah reports and tests tasks from Goose separately.
 No proposed cut touched a selected answer. One report exposed
