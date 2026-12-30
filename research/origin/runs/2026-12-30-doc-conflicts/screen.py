@@ -66,10 +66,8 @@ def cases(blocks, choices):
         )
 
 
-def rebuild(root, scored, out=None, show=False):
-    data = inventory(root)
-    blocks = [p for path, raw in data.items() for p in passages(path, raw)]
-    saved = [
+def scores_from(scored):
+    return [
         (
             int(r["a"]),
             int(r["b"]),
@@ -77,6 +75,12 @@ def rebuild(root, scored, out=None, show=False):
         )
         for r in read(scored)
     ]
+
+
+def rebuild(root, scored, out=None, show=False):
+    data = inventory(root)
+    blocks = [p for path, raw in data.items() for p in passages(path, raw)]
+    saved = scores_from(scored)
     if [r[:4] for r in saved] != shortlist(blocks):
         raise ValueError("source or retrieval changed")
     choices = select(blocks, saved)

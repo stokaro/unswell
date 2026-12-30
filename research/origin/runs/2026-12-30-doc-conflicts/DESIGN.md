@@ -7,7 +7,7 @@ They are revisions of one project. This is a persistence check.
 
 ## Define the unit before looking at the results
 
-A conflict requires two claims about the same operation. Give one
+Do the two claims describe the same operation? If so, give one
 concrete situation where they prescribe or predict incompatible
 results. A blanket rule and a documented exception can qualify.
 Check the surrounding section. Different engines, versions, commands,

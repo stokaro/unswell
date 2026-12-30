@@ -1,0 +1,21 @@
+other	verdict	reason
+atlas/migrate-commands.md:1727-1734	same	Both give the default as 10s and zero as no wait.
+versioned/apply.md:172-175	same	All four commands check the sum when requested.
+reference/native-commands.md:213-217	same	Both require all review targets to render. Only one names Oracle here.
+reference/native-commands.md:1081-1087	same	Both warn that another client may miss a referrer found only by durable tag.
+reference/atlas-commands.md:467-470	scope	The alternate source formats have their own checksum rules. The scan covers an Atlas directory.
+reference/capabilities.mdx:136-142	same	Both give the MySQL limit as 64 characters. Name uniqueness is a separate constraint.
+schema/sql.md:185-190	scope	The alignment jumps from trigger clauses to replacing a routine. Neither changes how a batch ends.
+operate/https-sources.md:176-176	scope	The Git fetch limit and the HTTPS archive limit apply to different sources.
+versioned/apply.md:31-33	same	Both examples require a sealed directory.
+databases/clickhouse.mdx:3502-3508	scope	MySQL and ClickHouse grant replay examples cover different engines.
+databases/clickhouse.mdx:3525-3532	scope	PostgreSQL report coverage does not change the ClickHouse membership rule.
+atlas/retained-divergences.md:745-750	same	Both describe the recorded direction of the failed rollback.
+reference/configuration.mdx:281-286	same	Both omit baseline USAGE. One adds the older PostgreSQL CREATE default. The other does not claim an exhaustive list.
+atlas/migrate-commands.md:476-485	scope	A directory in the Atlas layout and an external layout cover different files.
+versioned/integrity-and-safety.md:30-32	scope	The replacement asks about review. The other page lists prerequisites.
+versioned/apply.md:758-763	same	Apply and rollback both send JSON to stdout and human messages to stderr.
+testing/ci.md:461-463	same	The CI example describes SARIF support. The lint page adds the failure path.
+start/choose-a-workflow.md:50-58	unclear	The overview describes pairs and ptah.sum. It could mislead someone using the native command in an existing Atlas directory.
+reference/atlas-commands.md:1542-1547	conflict	An environment selecting a declared exporter can render it on inspect and diff. The reference still describes exporter blocks as unsupported.
+databases/mysql.md:1552-1556	scope	The new report list describes PostgreSQL. The other example covers MySQL.
